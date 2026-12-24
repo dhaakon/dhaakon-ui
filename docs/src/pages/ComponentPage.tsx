@@ -4,11 +4,11 @@ import { CtaLink } from "@dhaakon/ui/site";
 import {
   COMPONENTS,
   MOTION_DOCS_URL,
-  STORYBOOK_URL,
   entryFor,
   findComponent,
   getDemo,
   getDemoSource,
+  storybookLink,
 } from "../lib/registry";
 import { Demo } from "../parts/Demo";
 import { CodeBlock } from "../parts/CodeBlock";
@@ -94,7 +94,7 @@ export function ComponentPage() {
           </p>
           {doc.storybook && (
             <CtaLink
-              href={`${STORYBOOK_URL}/?path=/docs/${doc.storybook.split("--")[0]}--docs`}
+              href={storybookLink(doc)}
               target="_blank"
               rel="noreferrer"
             >

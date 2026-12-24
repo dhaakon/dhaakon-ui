@@ -359,7 +359,7 @@ export const COMPONENTS: ComponentDoc[] = [
     guidance:
       'For optional detail — filters, previews — rather than work that must be completed: any press outside dismisses it. While it is open the page behind is inert and does not scroll, so that first press only closes it. Collision-aware placement and focus return are handled.',
     exports: ['Popover'],
-    storybook: 'components-popover--filterpanel',
+    storybook: 'components-popover--filter-panel',
     aria: true,
   },
   {
@@ -668,7 +668,7 @@ export const COMPONENTS: ComponentDoc[] = [
     name: 'InlineCTA', slug: 'inline-cta', category: 'Feedback', layer: 'app',
     summary: 'A banner promoting the next step.',
     guidance: 'Not an `Alert`: an alert reports the state of what is on screen, this asks for something unrelated to it. At most one per page, or they stop being read.',
-    exports: ['InlineCTA'], storybook: 'composites-pages--ctas',
+    exports: ['InlineCTA'], storybook: 'composites-pages--ct-as',
   },
   {
     name: 'LoginPanel', slug: 'login-panel', category: 'Pages', layer: 'app',
@@ -812,3 +812,15 @@ export function findComponent(slug: string): ComponentDoc | undefined {
 
 export const STORYBOOK_URL =
   (import.meta.env.VITE_STORYBOOK_URL as string | undefined) || 'http://dhaakon-ubuntu:21762';
+
+/**
+ * Where a component is in Storybook. The primitives have a docs entry there, with their prop
+ * tables; the composites and the editorial components do not, so their link opens the story.
+ */
+export function storybookLink(doc: ComponentDoc): string | undefined {
+  if (!doc.storybook) return undefined;
+  const path = (doc.layer ?? 'core') === 'core'
+    ? `/docs/${doc.storybook.split('--')[0]}--docs`
+    : `/story/${doc.storybook}`;
+  return `${STORYBOOK_URL.replace(/\/$/, '')}/?path=${path}`;
+}

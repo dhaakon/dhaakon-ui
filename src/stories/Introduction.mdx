@@ -29,9 +29,9 @@ There is also a **documentation site** at https://ui.dhaakon.com — guide,
 foundations and a component gallery with copyable examples. Storybook is the
 workshop; the docs site is the reference.
 
-The 0.5 research system adds searchable MultiSelect, inspector Drawer,
-TelemetryChart with exact data tables, CodeSnippet and LogViewer. Explore the
-functional workbench, editorial practice and interaction-contract pages in the docs.
+Its page on [what changed in 1.0](https://ui.dhaakon.com/#/release) runs the changes
+live. Explore the functional workbench, editorial practice and interaction-contract
+pages there too.
 
 ## Install
 
@@ -66,11 +66,13 @@ omit it to follow `data-theme` on `<html>` or the OS setting.
 
 ### Tailwind (optional)
 
-Apps already on Tailwind v4 can pull the tokens in as utilities:
+Apps already on Tailwind v4 import the stylesheet from their CSS instead, into the
+`components` layer, so that utilities win over the kit's own styles:
 
 ```css
 @import 'tailwindcss';
-@import '@dhaakon/ui/theme.css';   /* bg-paper, text-ink, font-mono, … */
+@import '@dhaakon/ui/styles.css' layer(components);
+@import '@dhaakon/ui/theme.css';   /* optional: bg-paper, text-ink, font-mono, … */
 ```
 
 ### Composites
@@ -97,6 +99,7 @@ tokens.motion.ease;       // 'cubic-bezier(0.16, 1, 0.3, 1)'
 
 ## Versioning
 
-`@dhaakon/ui` is versioned in Gitea (`dhaakon-ubuntu/dhaakon-ui`) and published
-to the network Verdaccio. It tracks dhaakon.com and the apps as they evolve —
-open a PR when the language shifts.
+`@dhaakon/ui` is developed on [GitHub](https://github.com/dhaakon/dhaakon-ui) and
+published to [npm](https://www.npmjs.com/package/@dhaakon/ui). Storybook shows the
+current source, which can be ahead of the latest npm release. The kit tracks
+dhaakon.com and the apps as they evolve — open a PR when the language shifts.

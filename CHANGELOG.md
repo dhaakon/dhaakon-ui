@@ -122,7 +122,8 @@ Behaviour that changes without a code edit:
 - A GitHub Actions workflow runs the check, the React 18 and 19 peer matrix and the docs browser gate. It has not run on a hosted runner yet.
 - The browser gate covers the release page and a 390 px desktop window (mobile emulation hid one overflow), which it also audits with axe. It audits colour only after a theme switch has settled, and checks field heights, close buttons, `Dialog` under a CSS reset, typing over a verification code, and a browser set to another language than the page.
 - Lint checks the rules of hooks and accessibility. The package check follows what each entry reaches in a server component, and what is left of the kit in a bundle that only uses `Badge`.
-- Tests: 148 in 20 files became 538 in 61.
+- The link to Storybook works on the documentation pages of the composites and of `DisplayHeading`. On 23 pages it led to an entry Storybook does not have; a test compares the links with the stories now.
+- Tests: 148 in 20 files became 539 in 62.
 
 ### Known limits
 

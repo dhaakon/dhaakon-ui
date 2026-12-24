@@ -9,7 +9,7 @@ import '../release/release.css';
 
 /** Measured on the release branch; see CHANGELOG.md for how each was taken. */
 const facts: [string, string, string][] = [
-  ['Automated tests', '148 in 20 files', '538 in 61 files'],
+  ['Automated tests', '148 in 20 files', '539 in 62 files'],
   ['Defects reproduced and fixed', 'not applicable', '90 across forms, overlays, collections and composites, plus the base stylesheet and tokens, and those of a second audit before the release'],
   ['Package tarball', '971 kB packed, 1,497 kB unpacked (293 kB of source maps)', '963 kB packed, 1,388 kB unpacked, no source maps'],
   ['A page that only uses Badge', '29 kB of the kit, gzipped, without React', '14 kB'],
