@@ -1,4 +1,6 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
+'use client';
+
+import { forwardRef, type ButtonHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from 'react-aria-components';
 import { cn } from '../../lib/cn';
 
@@ -8,8 +10,12 @@ export type ButtonSize = 'sm' | 'md' | 'lg';
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   /** React Aria press interaction. Existing native onClick handlers remain supported. */
   onPress?: AriaButtonProps['onPress'];
+  /** Same as the native `disabled`; either one disables the button. */
   isDisabled?: boolean;
-  /** Announce pending work while keeping the button focusable. */
+  /**
+   * Announce pending work while keeping the button focusable. Presses, clicks
+   * and its own form submission are suppressed until it clears.
+   */
   isPending?: boolean;
   /** Visual weight. `primary` is solid ink → accent on hover. */
   variant?: ButtonVariant;
@@ -22,12 +28,26 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   iconEnd?: ReactNode;
 }
 
+type KeyHandler = ((event: KeyboardEvent<HTMLButtonElement>) => void) | undefined;
+
+/** Run React Aria's key handler, then the caller's, on the same native-typed event. */
+function chainKey(aria: KeyHandler, own: KeyHandler): KeyHandler {
+  if (!own) return aria;
+  return (event) => {
+    aria?.(event);
+    own(event);
+  };
+}
+
 /**
  * The dhaakon button: sharp corners, uppercase Plex Condensed label,
  * one decisive hover state.
  */
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = 'primary', size = 'md', block, iconStart, iconEnd, className, type = 'button', children, disabled, isDisabled, onPress, isPending, ...rest },
+  {
+    variant = 'primary', size = 'md', block, iconStart, iconEnd, className, type = 'button', children,
+    disabled, isDisabled, onPress, isPending, tabIndex, onKeyDown, onKeyUp, ...rest
+  },
   ref,
 ) {
   // RAC widens focus targets to Element for polymorphic controls. This wrapper
@@ -40,7 +60,19 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       isDisabled={disabled || isDisabled}
       isPending={isPending}
       onPress={onPress}
-      render={(buttonProps) => <button {...rest} {...buttonProps} />}
+      render={(buttonProps) => (
+        <button
+          {...rest}
+          {...buttonProps}
+          // React Aria computes its own tab stop and would discard the caller's.
+          tabIndex={tabIndex ?? buttonProps.tabIndex}
+          // Key handlers given to React Aria stop the event at the button, which a
+          // native `onKeyDown` never does. Attach them to the element instead so
+          // an ancestor listening for Escape or arrow keys still hears them.
+          onKeyDown={chainKey(buttonProps.onKeyDown, onKeyDown)}
+          onKeyUp={chainKey(buttonProps.onKeyUp, onKeyUp)}
+        />
+      )}
       className={cn(
         'dhk-btn',
         `dhk-btn--${variant}`,

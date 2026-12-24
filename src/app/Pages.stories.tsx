@@ -28,10 +28,10 @@ export const Login: Story = {
       secondary={
         <>
           <Checkbox>Remember me</Checkbox>
-          <a href="#" style={{ fontSize: 'var(--dhk-text-xs)' }}>Forgot password?</a>
+          <a href="#recover" style={{ fontSize: 'var(--dhk-text-xs)' }}>Forgot password?</a>
         </>
       }
-      footer={<>No account? <a href="#">Ask an admin</a></>}
+      footer={<>No account? <a href="#ask">Ask an admin</a></>}
     >
       <Field label="Email"><Input type="email" autoComplete="username" placeholder="you@dhaakon.local" /></Field>
       <Field label="Password"><Input type="password" autoComplete="current-password" /></Field>

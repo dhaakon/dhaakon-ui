@@ -1,4 +1,4 @@
-import { type HTMLAttributes } from 'react';
+import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
@@ -9,11 +9,15 @@ export interface SpinnerProps extends HTMLAttributes<HTMLSpanElement> {
 }
 
 /** Indeterminate activity. Prefer `Progress` whenever you know the percentage. */
-export function Spinner({ size = 'md', accent, label = 'Loading', className, ...rest }: SpinnerProps) {
+export const Spinner = forwardRef<HTMLSpanElement, SpinnerProps>(function Spinner(
+  { size = 'md', accent, label = 'Loading', className, ...rest },
+  ref,
+) {
   return (
     <span
+      ref={ref}
       role={label ? 'status' : undefined}
-      aria-label={label ?? undefined}
+      aria-label={label || undefined}
       className={cn(
         'dhk-spinner',
         size !== 'md' && `dhk-spinner--${size}`,
@@ -23,7 +27,7 @@ export function Spinner({ size = 'md', accent, label = 'Loading', className, ...
       {...rest}
     />
   );
-}
+});
 
 export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement> {
   /** Text-line proportions with vertical rhythm. */
@@ -31,33 +35,30 @@ export interface SkeletonProps extends HTMLAttributes<HTMLSpanElement> {
   circle?: boolean;
   width?: string | number;
   height?: string | number;
-  /** Render N stacked lines. Only with `text`. */
+  /** Render N stacked lines, the last one shorter. Only with `text`. */
   lines?: number;
 }
 
 /**
  * A loading placeholder. Always hidden from screen readers — pair the region
  * with `aria-busy` so assistive tech hears one "loading", not twenty.
+ *
+ * `className` and `style` apply to each line; every other attribute, and the
+ * ref, go to the root element.
  */
-export function Skeleton({
-  text,
-  circle,
-  width,
-  height,
-  lines = 1,
-  className,
-  style,
-  ...rest
-}: SkeletonProps) {
+export const Skeleton = forwardRef<HTMLSpanElement, SkeletonProps>(function Skeleton(
+  { text, circle, width, height, lines = 1, className, style, ...rest },
+  ref,
+) {
   if (text && lines > 1) {
     return (
-      <span aria-hidden style={{ display: 'block' }}>
+      <span ref={ref} aria-hidden style={{ display: 'block' }} {...rest}>
         {Array.from({ length: lines }, (_, i) => (
           <span
             key={i}
             className={cn('dhk-skeleton', 'dhk-skeleton--text', className)}
             // Ragged last line reads as a paragraph, not a block.
-            style={{ width: i === lines - 1 ? '65%' : width ?? '100%', height, ...style }}
+            style={{ width: i === lines - 1 ? '65%' : (width ?? '100%'), height, ...style }}
           />
         ))}
       </span>
@@ -66,6 +67,7 @@ export function Skeleton({
 
   return (
     <span
+      ref={ref}
       aria-hidden
       className={cn(
         'dhk-skeleton',
@@ -77,4 +79,4 @@ export function Skeleton({
       {...rest}
     />
   );
-}
+});

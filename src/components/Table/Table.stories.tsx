@@ -52,5 +52,5 @@ export const Dense: Story = {
 };
 
 export const Empty: Story = {
-  render: () => <Table<Service> columns={columns} data={[]} empty="No services match this filter." />,
+  render: () => <Table<Service> columns={columns} data={[]} emptyText="No services match this filter." />,
 };

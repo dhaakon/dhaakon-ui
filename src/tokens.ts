@@ -1,7 +1,8 @@
 /**
  * Design tokens as data. The CSS custom properties in `styles.css` are the
  * runtime source of truth; this module mirrors them for build-time use
- * (charts, canvas, emails, RN, docs tables). Keep the two in sync.
+ * (charts, canvas, emails, RN, docs tables). `tests/tokens.test.ts` compares
+ * every value here with the stylesheet, so the two cannot drift.
  */
 
 export const color = {
@@ -18,6 +19,7 @@ export const color = {
   violet: '#8a5cff',
   acid: '#d9ff43',
   lineOnLight: 'rgba(16, 16, 16, 0.2)',
+  lineOnLightStrong: 'rgba(16, 16, 16, 0.55)',
   lineOnDark: 'rgba(240, 238, 232, 0.22)',
   // semantic aliases (light theme; the CSS custom properties swap for dark)
   accent: '#ff5a1f',
@@ -30,9 +32,9 @@ export const color = {
 } as const;
 
 export const font = {
-  sans: "'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif",
-  serif: "'IBM Plex Serif', ui-serif, Georgia, serif",
-  mono: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace",
+  sans: "'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  serif: "'IBM Plex Serif', ui-serif, Georgia, 'Times New Roman', serif",
+  mono: "'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
   condensed: "'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif",
 } as const;
 
@@ -90,15 +92,19 @@ export const layout = {
 /** Theme-aware data equivalents for canvas/chart consumers; CSS remains authoritative. */
 export const theme = {
   light: {
-    bg: '#f0eee8', surface: '#f0eee8', surfaceRaised: '#faf9f5', text: '#101010',
-    textMuted: 'rgba(16, 16, 16, 0.66)', textSubtle: 'rgba(16, 16, 16, 0.62)',
-    textOnAccent: '#101010', accentText: '#a8320c', info: '#2452dc',
+    colorScheme: 'light',
+    bg: '#f0eee8', surface: '#f0eee8', surfaceRaised: '#faf9f5', surfaceInset: 'rgba(16, 16, 16, 0.03)',
+    text: '#101010', textMuted: 'rgba(16, 16, 16, 0.66)', textSubtle: 'rgba(16, 16, 16, 0.62)',
+    textOnAccent: '#101010', border: 'rgba(16, 16, 16, 0.2)', borderStrong: 'rgba(16, 16, 16, 0.55)',
+    accent: '#ff5a1f', accentHover: '#e6480f', accentText: '#a8320c', info: '#2452dc',
     success: '#1f7a4d', warning: '#8d5104', danger: '#c22b1c', focus: '#2d62ff',
   },
   dark: {
-    bg: '#0d0d0c', surface: '#141412', surfaceRaised: '#1b1b18', text: '#f0eee8',
-    textMuted: 'rgba(240, 238, 232, 0.66)', textSubtle: 'rgba(240, 238, 232, 0.64)',
-    textOnAccent: '#0d0d0c', accentText: '#ff956f', info: '#8da9ff',
+    colorScheme: 'dark',
+    bg: '#0d0d0c', surface: '#141412', surfaceRaised: '#1b1b18', surfaceInset: 'rgba(240, 238, 232, 0.05)',
+    text: '#f0eee8', textMuted: 'rgba(240, 238, 232, 0.66)', textSubtle: 'rgba(240, 238, 232, 0.64)',
+    textOnAccent: '#0d0d0c', border: 'rgba(240, 238, 232, 0.22)', borderStrong: 'rgba(240, 238, 232, 0.5)',
+    accent: '#ff5a1f', accentHover: '#ff7a48', accentText: '#ff956f', info: '#8da9ff',
     success: '#4fd18b', warning: '#e0a75c', danger: '#f2705f', focus: '#6f93ff',
   },
 } as const;

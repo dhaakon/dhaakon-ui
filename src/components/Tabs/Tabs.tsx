@@ -1,16 +1,24 @@
+'use client';
+
 import { type ReactNode } from 'react';
 import {
   Tabs as AriaTabs,
   TabList as AriaTabList,
   Tab as AriaTab,
   TabPanel as AriaTabPanel,
+  type TabsProps as AriaTabsProps,
+  type TabListProps as AriaTabListProps,
+  type TabProps as AriaTabProps,
+  type TabPanelProps as AriaTabPanelProps,
 } from 'react-aria-components';
 import { cn } from '../../lib/cn';
 
-export interface TabsProps {
+export interface TabsProps
+  extends Omit<AriaTabsProps, 'selectedKey' | 'defaultSelectedKey' | 'onSelectionChange' | 'onChange' | 'className' | 'children'> {
   value?: string;
   defaultValue?: string;
-  onValueChange?: (value: string) => void;
+  /** Called with the `value` of the tab that was selected. */
+  onChange?: (value: string) => void;
   orientation?: 'horizontal' | 'vertical';
   /** Automatic activation by default; manual activation uses Enter or Space. */
   keyboardActivation?: 'automatic' | 'manual';
@@ -18,14 +26,19 @@ export interface TabsProps {
   children: ReactNode;
 }
 
-/** React Aria owns focus, enabled-key navigation, RTL and selection. */
-export function Tabs({ value, defaultValue, onValueChange, className, children, ...rest }: TabsProps) {
+/**
+ * React Aria owns focus, enabled-key navigation, RTL and selection. Selection
+ * is `value` / `defaultValue` / `onChange`; every other React Aria `Tabs`
+ * prop and DOM attribute (`id`, `aria-*`, `data-*`, `isDisabled`,
+ * `disabledKeys`) passes through.
+ */
+export function Tabs({ value, defaultValue, onChange, className, children, ...rest }: TabsProps) {
   return (
     <AriaTabs
       {...rest}
       selectedKey={value}
       defaultSelectedKey={defaultValue}
-      onSelectionChange={(key) => onValueChange?.(String(key))}
+      onSelectionChange={(key) => onChange?.(String(key))}
       className={cn('dhk-tabs', className)}
     >
       {children}
@@ -33,27 +46,49 @@ export function Tabs({ value, defaultValue, onValueChange, className, children, 
   );
 }
 
-export function TabList({ className, children, label }: { className?: string; children: ReactNode; label?: string }) {
-  return <AriaTabList className={cn('dhk-tabs__list', className)} aria-label={label}>{children}</AriaTabList>;
-}
-
-export interface TabProps {
-  value: string;
-  disabled?: boolean;
+export interface TabListProps extends Omit<AriaTabListProps<object>, 'className' | 'children' | 'items' | 'dependencies'> {
   className?: string;
   children: ReactNode;
 }
 
-export function Tab({ value, disabled, className, children }: TabProps) {
-  return <AriaTab id={value} isDisabled={disabled} className={cn('dhk-tabs__tab', className)}>{children}</AriaTab>;
+/** Name it with `aria-label`, or `aria-labelledby` pointing at a visible heading. */
+export function TabList({ className, children, ...rest }: TabListProps) {
+  return (
+    <AriaTabList {...rest} className={cn('dhk-tabs__list', className)}>
+      {children}
+    </AriaTabList>
+  );
 }
 
-export interface TabPanelProps {
+export interface TabProps extends Omit<AriaTabProps, 'id' | 'isDisabled' | 'className' | 'children'> {
+  value: string;
+  isDisabled?: boolean;
+  className?: string;
+  children: ReactNode;
+}
+
+export function Tab({ value, isDisabled, className, children, ...rest }: TabProps) {
+  return (
+    <AriaTab {...rest} id={value} isDisabled={isDisabled} className={cn('dhk-tabs__tab', className)}>
+      {children}
+    </AriaTab>
+  );
+}
+
+export interface TabPanelProps extends Omit<AriaTabPanelProps, 'id' | 'className' | 'children'> {
   value: string;
   className?: string;
   children: ReactNode;
 }
 
-export function TabPanel({ value, className, children }: TabPanelProps) {
-  return <AriaTabPanel id={value} className={cn('dhk-tabs__panel', className)}>{children}</AriaTabPanel>;
+/**
+ * Only the selected panel is in the DOM. Pass `shouldForceMount` to keep a
+ * panel mounted (and its form state alive) while another tab is selected.
+ */
+export function TabPanel({ value, className, children, ...rest }: TabPanelProps) {
+  return (
+    <AriaTabPanel {...rest} id={value} className={cn('dhk-tabs__panel', className)}>
+      {children}
+    </AriaTabPanel>
+  );
 }

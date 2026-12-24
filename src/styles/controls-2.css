@@ -15,8 +15,7 @@
   align-items: center;
   gap: 0.05em;
   flex: 1;
-  padding: var(--dhk-space-2) var(--dhk-space-3);
-  min-height: var(--dhk-control-height-md);
+  padding: 0 var(--dhk-space-3);
   font-family: var(--dhk-font-mono);
   font-size: var(--dhk-text-sm);
   white-space: nowrap;
@@ -29,6 +28,7 @@
 .dhk-datefield__box {
   display: flex;
   align-items: center;
+  min-height: var(--dhk-control-height-md);
   border: 1px solid var(--dhk-border-strong);
   border-radius: var(--dhk-radius);
   background: var(--dhk-surface-raised);
@@ -36,7 +36,7 @@
 }
 .dhk-datefield__box[data-hovered],
 .dhk-datefield__box[data-focus-within] {
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
 }
 .dhk-datefield__box[data-focus-within] {
   box-shadow: inset 0 -2px 0 var(--dhk-focus);
@@ -65,11 +65,16 @@
   color: var(--dhk-text-subtle);
 }
 .dhk-datesegment[data-focused] {
-  background: var(--dhk-ink);
-  color: var(--dhk-paper);
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
 }
 .dhk-datesegment[data-invalid] {
   color: var(--dhk-danger);
+}
+/* The inverted fill is the segment's focus mark; without this the root
+   :focus-visible rule outranks `outline: none` above and adds a ring to it. */
+.dhk-dateinput .dhk-datesegment:focus-visible {
+  outline: none;
 }
 
 /* trailing button shared by DatePicker / DateRangePicker / ColorPicker */
@@ -103,6 +108,23 @@
   font-family: var(--dhk-font-mono);
   font-size: var(--dhk-text-sm);
 }
+/* Both ends of a range share one line while there is room and stack when
+   there is not; the calendar button keeps its place either way. */
+.dhk-daterange__inputs {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+}
+/* A full line each once they stack; the border is on the box around them. */
+.dhk-daterange__inputs .dhk-dateinput {
+  min-height: calc(var(--dhk-control-height-md) - 2px);
+}
+/* A calendar popover is as wide as its calendar, not as its field. */
+.dhk-popover--calendar {
+  min-width: 0;
+}
 
 /* ================================================================
  * Calendar
@@ -133,6 +155,8 @@
   place-items: center;
   width: 1.75rem;
   height: 1.75rem;
+  padding: 0;
+  font-size: var(--dhk-text-sm);
   border: 1px solid var(--dhk-border);
   border-radius: var(--dhk-radius);
   background: none;
@@ -144,9 +168,9 @@
     color var(--dhk-duration) var(--dhk-ease);
 }
 .dhk-calendar__nav[data-hovered] {
-  background: var(--dhk-ink);
-  border-color: var(--dhk-ink);
-  color: var(--dhk-paper);
+  background: var(--dhk-text);
+  border-color: var(--dhk-text);
+  color: var(--dhk-bg);
 }
 .dhk-calendar__nav[data-focus-visible] {
   outline: 2px solid var(--dhk-focus);
@@ -159,6 +183,13 @@
 .dhk-calendar__grid {
   border-collapse: collapse;
   border-spacing: 0;
+}
+/* visibleDuration={{ months: n }} — the months sit side by side and wrap. */
+.dhk-calendar__months {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--dhk-space-5);
 }
 .dhk-calendar__weekday {
   padding-bottom: var(--dhk-space-2);
@@ -191,8 +222,8 @@
   background: var(--dhk-surface-inset);
 }
 .dhk-calendar__cell[data-selected] {
-  background: var(--dhk-ink);
-  color: var(--dhk-paper);
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
 }
 .dhk-calendar__cell[data-focus-visible] {
   outline: 2px solid var(--dhk-focus);
@@ -223,6 +254,47 @@
   font-size: var(--dhk-text-xs);
   color: var(--dhk-danger);
 }
+/* Forced colours drop author backgrounds: without these the selected day, the
+   ends of a range and the focused date segment are not marked at all. The
+   filled text opts out of forcing, or its backplate is drawn in Canvas under
+   HighlightText and the digits vanish. */
+@media (forced-colors: active) {
+  .dhk-datesegment[data-focused] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .dhk-calendar__cell[data-selected],
+  .dhk-calendar--range .dhk-calendar__cell[data-selection-start],
+  .dhk-calendar--range .dhk-calendar__cell[data-selection-end],
+  .dhk-calendar--range
+    .dhk-calendar__cell[data-selected]:not([data-selection-start]):not([data-selection-end]) {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .dhk-calendar--range .dhk-calendar__cell[data-selection-start],
+  .dhk-calendar--range .dhk-calendar__cell[data-selection-end] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .dhk-calendar__cell[data-disabled],
+  .dhk-calendar__cell[data-unavailable] {
+    color: GrayText;
+  }
+  .dhk-datefield__box[data-invalid],
+  .dhk-numberfield__box[data-invalid],
+  .dhk-searchfield__box[data-invalid] {
+    border-style: dashed;
+  }
+  /* The focus underline is a box-shadow, which forced colours remove. */
+  .dhk-datefield__box[data-focus-within],
+  .dhk-numberfield__box:focus-within,
+  .dhk-searchfield__box:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+}
 
 /* ================================================================
  * NumberField
@@ -231,6 +303,7 @@
 .dhk-numberfield__box {
   display: flex;
   align-items: stretch;
+  min-height: var(--dhk-control-height-md);
   border: 1px solid var(--dhk-border-strong);
   border-radius: var(--dhk-radius);
   background: var(--dhk-surface-raised);
@@ -238,7 +311,7 @@
 }
 .dhk-numberfield__box[data-hovered],
 .dhk-numberfield__box:focus-within {
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
 }
 .dhk-numberfield__box:focus-within {
   box-shadow: inset 0 -2px 0 var(--dhk-focus);
@@ -246,12 +319,17 @@
 .dhk-numberfield__box[data-invalid] {
   border-color: var(--dhk-danger);
 }
+.dhk-numberfield__box[data-disabled] {
+  opacity: 0.5;
+}
+.dhk-numberfield__box[data-disabled] input {
+  cursor: not-allowed;
+}
 .dhk-numberfield__box input {
   flex: 1;
   width: 100%;
   min-width: 3rem;
-  min-height: var(--dhk-control-height-md);
-  padding: var(--dhk-space-2) var(--dhk-space-3);
+  padding: 0 var(--dhk-space-3);
   border: none;
   background: none;
   outline: none;
@@ -259,6 +337,10 @@
   font-family: var(--dhk-font-mono);
   font-size: var(--dhk-text-sm);
   font-variant-numeric: tabular-nums;
+}
+/* The box shows focus; see the note on combobox inputs in controls.css. */
+.dhk-numberfield__box input:focus-visible {
+  outline: none;
 }
 .dhk-numberfield__step {
   width: 1.75rem;
@@ -274,8 +356,13 @@
   transition: background-color var(--dhk-duration) var(--dhk-ease);
 }
 .dhk-numberfield__step[data-hovered] {
-  background: var(--dhk-ink);
-  color: var(--dhk-paper);
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
+}
+/* The leading stepper's divider belongs on the side that faces the input. */
+.dhk-numberfield__step[slot='decrement'] {
+  border-inline-start: none;
+  border-inline-end: 1px solid var(--dhk-border);
 }
 .dhk-numberfield__step[data-disabled] {
   opacity: 0.35;
@@ -290,6 +377,7 @@
   display: flex;
   align-items: center;
   gap: var(--dhk-space-2);
+  min-height: var(--dhk-control-height-md);
   padding-inline: var(--dhk-space-3);
   border: 1px solid var(--dhk-border-strong);
   border-radius: var(--dhk-radius);
@@ -298,20 +386,36 @@
 }
 .dhk-searchfield__box[data-hovered],
 .dhk-searchfield__box:focus-within {
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
 }
 .dhk-searchfield__box:focus-within {
   box-shadow: inset 0 -2px 0 var(--dhk-focus);
 }
+.dhk-searchfield__box[data-invalid] {
+  border-color: var(--dhk-danger);
+}
+.dhk-searchfield__box[data-disabled] {
+  opacity: 0.5;
+}
+.dhk-searchfield__box[data-disabled] input,
+.dhk-searchfield__box[data-disabled] .dhk-searchfield__clear {
+  cursor: not-allowed;
+}
 .dhk-searchfield__box input {
   flex: 1;
-  min-height: var(--dhk-control-height-md);
+  /* An input's automatic minimum is its 20-character default, which pushes
+     the clear button through the border of a narrow field. */
+  min-width: 0;
+  align-self: stretch;
   border: none;
   background: none;
   outline: none;
   color: var(--dhk-text);
   font-family: var(--dhk-font-sans);
   font-size: var(--dhk-text-sm);
+}
+.dhk-searchfield__box input:focus-visible {
+  outline: none;
 }
 .dhk-searchfield__box input::-webkit-search-cancel-button {
   display: none;
@@ -325,6 +429,10 @@
   flex-shrink: 0;
 }
 .dhk-searchfield__clear {
+  flex-shrink: 0;
+  /* 24px: the smallest pointer target WCAG 2.2 allows. */
+  min-width: 1.5rem;
+  min-height: 1.5rem;
   border: none;
   background: none;
   padding: 0;
@@ -338,8 +446,9 @@
 .dhk-searchfield__clear[data-hovered] {
   color: var(--dhk-text);
 }
-/* React Aria hides the clear button itself when the field is empty. */
-.dhk-searchfield__box[data-empty] .dhk-searchfield__clear {
+/* Nothing to clear in an empty field. React Aria reports `data-empty` on the
+   field root, not on the box inside it. */
+.dhk-field[data-empty] .dhk-searchfield__clear {
   display: none;
 }
 
@@ -460,12 +569,28 @@
 .dhk-gridlist__item[data-hovered] {
   background: var(--dhk-surface-inset);
 }
+/* Selection inverts the row with the semantic pair, so it reads in every theme. */
 .dhk-gridlist__item[data-selected] {
-  background: var(--dhk-ink);
-  color: var(--dhk-paper);
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
 }
 .dhk-gridlist__item[data-selected] .dhk-checkbox__box {
-  border-color: var(--dhk-paper);
+  background: var(--dhk-bg);
+  border-color: var(--dhk-bg);
+  color: var(--dhk-text);
+}
+.dhk-gridlist__action {
+  margin-inline-start: auto;
+}
+.dhk-gridlist__action ~ .dhk-gridlist__action {
+  margin-inline-start: 0;
+}
+/* A ghost button carries the page's text colour, which is the selected row's ground. */
+.dhk-gridlist__item[data-selected] .dhk-gridlist__action {
+  color: inherit;
+}
+.dhk-gridlist__item[data-selected] .dhk-gridlist__action[data-hovered] {
+  background: color-mix(in srgb, currentColor 16%, transparent);
 }
 .dhk-gridlist__item[data-focus-visible] {
   outline: 2px solid var(--dhk-focus);
@@ -674,4 +799,137 @@
 }
 .dhk-modal[data-entering] {
   animation: dhk-dialog-in var(--dhk-duration) var(--dhk-ease);
+}
+
+/* ---- the frame Dialog and Modal share -----------------------------
+ * Base rules for `.dhk-dialog*` are in dhaakon-ui.css; these add what the
+ * frame needs to behave, and override nothing there.
+ * ------------------------------------------------------------------ */
+
+/* A heading and a paragraph keep the browser's margins unless told otherwise;
+   the header must measure the same on a page with no CSS reset. */
+.dhk-dialog__title,
+.dhk-dialog__desc {
+  margin: 0;
+}
+/* One scroller, the body. The frame is a column its inner section fills, so
+   the border no longer pushes the section 2px past the frame's own maximum
+   and into a second scrollbar. */
+.dhk-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.dhk-dialog__inner {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+.dhk-dialog__body {
+  overscroll-behavior: contain;
+}
+/* Where overlays opened from inside a native dialog are portalled: a
+   viewport-sized layer inside the top-layer element. It takes no pointer
+   events itself; what is rendered into it does. */
+.dhk-dialog__layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+}
+.dhk-dialog__layer > * {
+  pointer-events: auto;
+}
+
+/* ---- Toast: additions to the rules in dhaakon-ui.css ---------------- */
+
+/* A grid item cannot shrink below its content unless told it may: one long
+   URL in a title pushed the close button off the screen. */
+.dhk-toast__title,
+.dhk-toast__desc {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ---- Tabs: additions to the rules in dhaakon-ui.css ----------------- */
+
+/* More tabs than fit: the list scrolls, not the page. The line under the list
+   becomes an inset shadow because a scroller clips at its padding edge, and
+   the selected tab's underline used to hang 1px over the list's border. */
+.dhk-tabs .dhk-tabs__list {
+  border-bottom: 0;
+  box-shadow: inset 0 -1px 0 var(--dhk-border);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+.dhk-tabs .dhk-tabs__tab {
+  flex-shrink: 0;
+  margin-bottom: 0;
+  white-space: nowrap;
+}
+/* Drawn inside the tab, where the scroller cannot clip it. */
+.dhk-tabs .dhk-tabs__tab:focus-visible {
+  outline-offset: -2px;
+}
+/* Vertical: the list stands beside its panel instead of on top of it, and the
+   marker moves from under each tab to the list's inline-end edge. */
+.dhk-tabs[data-orientation='vertical'] {
+  flex-direction: row;
+  align-items: flex-start;
+}
+.dhk-tabs .dhk-tabs__list[data-orientation='vertical'] {
+  flex-shrink: 0;
+  gap: var(--dhk-space-1);
+  box-shadow: none;
+  border-inline-end: 1px solid var(--dhk-border);
+  overflow: visible;
+}
+.dhk-tabs .dhk-tabs__list[data-orientation='vertical'] .dhk-tabs__tab {
+  padding-block: var(--dhk-space-2);
+  padding-inline: 0 var(--dhk-space-4);
+  border-bottom: 0;
+  border-inline-end: 2px solid transparent;
+  margin-inline-end: -1px;
+  white-space: normal;
+}
+.dhk-tabs .dhk-tabs__list[data-orientation='vertical'] .dhk-tabs__tab[aria-selected='true'] {
+  border-inline-end-color: var(--dhk-text);
+}
+.dhk-tabs[data-orientation='vertical'] > .dhk-tabs__panel {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ---- Table: additions to the rules in dhaakon-ui.css ---------------- */
+
+/* `.dhk-table th` outranks `.dhk-table__num`, which left a numeric column's
+   header at the start of its cell, above end-aligned numbers. */
+.dhk-table th.dhk-table__num {
+  text-align: end;
+}
+/* A row header (`rowHeader` on a column) is a body cell that names its row.
+   It is a <th> for assistive technology and looks like the cells beside it. */
+.dhk-table .dhk-table__rowheader {
+  font: inherit;
+  letter-spacing: normal;
+  text-transform: none;
+  color: inherit;
+  background: none;
+}
+.dhk-table .dhk-table__rowheader.dhk-table__num {
+  font-family: var(--dhk-font-mono);
+  font-size: var(--dhk-text-xs);
+}
+.dhk-table tbody tr:last-child .dhk-table__rowheader {
+  border-bottom: none;
+}
+
+/* ---- forced colours ------------------------------------------------ */
+@media (forced-colors: active) {
+  /* `[data-level]` so this outranks the level rules, whose colours would be repainted too. */
+  .dhk-meter[data-level] .dhk-meter__fill { background: Highlight; }
+  .dhk-gridlist__item[data-selected],
+  .dhk-datatable__row[data-selected] {
+    background: Highlight;
+    color: HighlightText;
+  }
 }

@@ -52,6 +52,9 @@ export const WithIcons: Story = {
 
 export const Disabled: Story = { args: { disabled: true } };
 
+/** Still focusable and announced as busy; presses and its own form submission are ignored. */
+export const Pending: Story = { args: { isPending: true, children: 'Deploying…' } };
+
 export const Block: Story = {
   args: { block: true },
   parameters: { layout: 'padded' },

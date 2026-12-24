@@ -1,23 +1,25 @@
-import { type ReactNode } from 'react';
+'use client';
+
+import { forwardRef, useState, type ReactNode } from 'react';
 import {
   Autocomplete,
   Button,
   FieldError,
   Input,
-  Label,
   ListBox,
   ListBoxItem,
   Popover,
   SearchField,
   Select,
-  SelectValue,
   Text,
   useFilter,
   type SelectProps,
 } from 'react-aria-components';
 import { cn } from '../../lib/cn';
 import { hasFieldMessage } from '../../lib/fieldMessage';
-import { CheckIcon, ChevronDownIcon, SearchIcon } from '../../lib/icons';
+import { CheckIcon, SearchIcon, XIcon } from '../../lib/icons';
+import { ControlLabel } from '../Field/ControlParts';
+import { SelectTrigger } from '../Select/SelectTrigger';
 
 export interface MultiSelectOption {
   /** Stable unique string key, also used when the field submits in a form. */
@@ -31,20 +33,31 @@ export interface MultiSelectProps extends Omit<
   SelectProps<MultiSelectOption, 'multiple'>,
   'children' | 'className' | 'selectionMode' | 'value' | 'defaultValue' | 'onChange'
 > {
+  /** Visible label. A string, because it also names the search box inside the popover. */
   label: string;
   options: readonly MultiSelectOption[];
-  value?: string[];
-  defaultValue?: string[];
+  /** Selected option ids (controlled). */
+  value?: readonly string[];
+  /** Selected option ids (uncontrolled). */
+  defaultValue?: readonly string[];
   onChange?: (value: string[]) => void;
   description?: ReactNode;
+  /** Error message; also flips the control into its invalid state. */
   errorMessage?: ReactNode;
+  /** Accessible name of the search box. Defaults to `Search ${label}`. */
+  searchLabel?: string;
   searchPlaceholder?: string;
   emptyText?: string;
+  /**
+   * The line of keyboard help under the list. Replace it to translate it, or
+   * pass `null` to leave it out.
+   */
+  instructions?: ReactNode;
   className?: string;
 }
 
 /** Searchable multiple selection with one owner for selection, validation and form data. */
-export function MultiSelect({
+export const MultiSelect = forwardRef<HTMLDivElement, MultiSelectProps>(function MultiSelect({
   label,
   options,
   value,
@@ -52,48 +65,45 @@ export function MultiSelect({
   onChange,
   description,
   errorMessage,
+  searchLabel,
   searchPlaceholder = 'Search options…',
   emptyText = 'No matching options',
   placeholder = 'Choose options…',
+  instructions = 'Select multiple options. Escape clears search, then closes.',
   className,
   isInvalid,
   ...rest
-}: MultiSelectProps) {
+}, ref) {
   const hasError = hasFieldMessage(errorMessage);
   const { contains } = useFilter({ sensitivity: 'base' });
+  // What a form reset asks a controlled field to go back to. React Aria uses the
+  // first value for a single select and nothing for a multiple one.
+  const [initialValue] = useState(value);
 
   return (
     <Select<MultiSelectOption, 'multiple'>
       {...rest}
+      ref={ref}
       selectionMode="multiple"
       value={value}
-      defaultValue={defaultValue}
+      defaultValue={defaultValue ?? initialValue}
       onChange={(keys) => onChange?.(keys.map(String))}
       placeholder={placeholder}
       isInvalid={isInvalid ?? (hasError || undefined)}
       className={cn('dhk-field dhk-multiselect', className)}
     >
       {({ isInvalid: validationInvalid }) => <>
-      <Label className="dhk-control-label">{label}</Label>
-      <Button
-        className="dhk-select-trigger"
-        // RAC filters aria-invalid from Button props. Forward the actual Select
-        // validation state to the DOM, including native validation after submit.
-        render={(buttonProps) => <button {...buttonProps} aria-invalid={validationInvalid || undefined} />}
-      >
-        <SelectValue<MultiSelectOption> className="dhk-select-trigger__value">
-          {({ isPlaceholder, selectedText }) => isPlaceholder ? placeholder : selectedText}
-        </SelectValue>
-        <ChevronDownIcon className="dhk-select-trigger__chevron" />
-      </Button>
+      <ControlLabel isRequired={rest.isRequired}>{label}</ControlLabel>
+      <SelectTrigger isInvalid={validationInvalid} isControlled={value !== undefined} />
       {description != null && <Text slot="description" className="dhk-control-desc">{description}</Text>}
       <FieldError className="dhk-control-error">{hasError ? errorMessage : undefined}</FieldError>
       <Popover className="dhk-popover dhk-multiselect__popover" placement="bottom start">
         <Autocomplete filter={contains}>
-          <SearchField aria-label={`Search ${label}`} className="dhk-multiselect__search">
+          <SearchField aria-label={searchLabel ?? `Search ${label}`} className="dhk-multiselect__search">
             <SearchIcon aria-hidden="true" />
             <Input autoFocus placeholder={searchPlaceholder} />
-            <Button aria-label="Clear search">×</Button>
+            {/* Unlabelled on purpose: React Aria names it "Clear search" in the user's language. */}
+            <Button><XIcon /></Button>
           </SearchField>
           <ListBox<MultiSelectOption>
             items={options}
@@ -116,9 +126,9 @@ export function MultiSelect({
             )}
           </ListBox>
         </Autocomplete>
-        <p className="dhk-multiselect__hint">Select multiple options. Escape clears search, then closes.</p>
+        {hasFieldMessage(instructions) && <p className="dhk-multiselect__hint">{instructions}</p>}
       </Popover>
       </>}
     </Select>
   );
-}
+});

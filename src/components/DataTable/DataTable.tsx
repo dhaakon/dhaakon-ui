@@ -1,3 +1,5 @@
+'use client';
+
 import { type ReactNode } from 'react';
 import {
   Table as AriaTable,
@@ -6,6 +8,7 @@ import {
   Column as AriaColumn,
   Row as AriaRow,
   Cell as AriaCell,
+  useTableOptions,
   type TableProps as AriaTableProps,
   type ColumnProps as AriaColumnProps,
   type RowProps as AriaRowProps,
@@ -36,15 +39,22 @@ export function DataTable({ className, ...rest }: DataTableProps) {
   );
 }
 
-export function DataTableHeader<T extends object>(props: AriaTableHeaderProps<T>) {
+export type DataTableHeaderProps<T extends object> = AriaTableHeaderProps<T>;
+
+export function DataTableHeader<T extends object>(props: DataTableHeaderProps<T>) {
   return <AriaTableHeader {...props} />;
+}
+
+export interface DataTableBodyProps<T extends object> extends AriaTableBodyProps<T> {
+  /** Shown when there are no rows. Wins over `renderEmptyState`. */
+  emptyText?: ReactNode;
 }
 
 export function DataTableBody<T extends object>({
   emptyText,
   renderEmptyState,
   ...rest
-}: AriaTableBodyProps<T> & { emptyText?: ReactNode }) {
+}: DataTableBodyProps<T>) {
   return (
     <AriaTableBody
       {...rest}
@@ -55,14 +65,14 @@ export function DataTableBody<T extends object>({
   );
 }
 
-export interface ColumnProps extends Omit<AriaColumnProps, 'className' | 'children'> {
+export interface DataColumnProps extends Omit<AriaColumnProps, 'className' | 'children'> {
   children?: ReactNode;
   /** Right-align and switch to Plex Mono so digits line up. */
   numeric?: boolean;
   className?: string;
 }
 
-export function DataColumn({ children, numeric, className, ...rest }: ColumnProps) {
+export function DataColumn({ children, numeric, className, ...rest }: DataColumnProps) {
   return (
     <AriaColumn
       {...rest}
@@ -82,16 +92,20 @@ export function DataColumn({ children, numeric, className, ...rest }: ColumnProp
   );
 }
 
-/** A column holding nothing but each row's selection checkbox. */
+/**
+ * A column holding nothing but each row's selection checkbox. Its header is
+ * the select-all box, which exists only when several rows can be selected.
+ */
 export function SelectionColumn() {
+  const { selectionMode } = useTableOptions();
   return (
     <AriaColumn className="dhk-datatable__column" width={44} minWidth={44}>
-      <Checkbox slot="selection" />
+      {selectionMode === 'multiple' && <Checkbox slot="selection" />}
     </AriaColumn>
   );
 }
 
-export interface RowProps<T extends object> extends Omit<AriaRowProps<T>, 'className' | 'children'> {
+export interface DataRowProps<T extends object> extends Omit<AriaRowProps<T>, 'className' | 'children'> {
   /** Prepend a cell holding this row's selection checkbox. */
   selectable?: boolean;
   children?: ReactNode;
@@ -103,7 +117,7 @@ export function DataRow<T extends object>({
   children,
   className,
   ...rest
-}: RowProps<T>) {
+}: DataRowProps<T>) {
   return (
     <AriaRow {...rest} className={cn('dhk-datatable__row', className)}>
       {selectable && (
@@ -116,12 +130,12 @@ export function DataRow<T extends object>({
   );
 }
 
-export interface CellProps extends Omit<AriaCellProps, 'className'> {
+export interface DataCellProps extends Omit<AriaCellProps, 'className'> {
   numeric?: boolean;
   className?: string;
 }
 
-export function DataCell({ numeric, className, ...rest }: CellProps) {
+export function DataCell({ numeric, className, ...rest }: DataCellProps) {
   return (
     <AriaCell
       {...rest}

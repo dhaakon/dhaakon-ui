@@ -6,7 +6,7 @@ import {
   DataTableHeader, Drawer, FeaturedIcon, Switch,
 } from '@dhaakon/ui';
 import {
-  ActivityFeed, DataGrid, FilterBar, MetricRow, MetricTile, PageHeader,
+  ActivityFeed, DataView, FilterBar, MetricRow, MetricTile, PageHeader,
   ConfirmDialog, LogViewer, ProgressSteps, Sparkline, StatList, type LogEntry,
 } from '@dhaakon/ui/app';
 import { CodeBlock } from '../parts/CodeBlock';
@@ -62,7 +62,7 @@ function Dashboard() {
     return () => clearTimeout(timer);
   }, [step]);
   return (
-    <div style={{ display: 'grid', gap: '2rem' }}>
+    <div style={{ display: 'grid', gap: '2rem', gridTemplateColumns: 'minmax(0, 1fr)' }}>
       <motion.div initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }}>
         <PageHeader
           title="homelab-nuc-1"
@@ -137,7 +137,7 @@ function Dashboard() {
       </Reveal>
 
       <Reveal amount={0.1} style={{ display: 'block' }}>
-        <DataGrid
+        <DataView
           toolbar={<FilterBar resultCount="4 of 43" applied={[{ id: 's', label: 'status: any' }]} />}
         >
           <DataTable aria-label="Services">
@@ -160,7 +160,7 @@ function Dashboard() {
               ))}
             </DataTableBody>
           </DataTable>
-        </DataGrid>
+        </DataView>
       </Reveal>
       <p role="status" className="doc-p">{deploying ? `Simulating deployment: stage ${step + 1} of 4.` : deployed ? 'Simulation complete. Fixture service states updated; no infrastructure changed.' : 'Local fixture ready. Open logs or simulate a deployment.'}</p>
     </div>

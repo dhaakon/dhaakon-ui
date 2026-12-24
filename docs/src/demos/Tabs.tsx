@@ -3,7 +3,7 @@ import { Tab, TabList, TabPanel, Tabs } from '@dhaakon/ui';
 export default function Demo() {
   return (
     <Tabs defaultValue="instance">
-      <TabList label="Console sections">
+      <TabList aria-label="Console sections">
         <Tab value="instance">Instance</Tab>
         <Tab value="volumes">Volumes</Tab>
         <Tab value="network">Network</Tab>

@@ -12,6 +12,9 @@ export async function launchBrowser() {
     [
       '--headless=new',
       '--no-sandbox',
+      // The profile is thrown away, so its cookie store needs no OS keyring. Without this, on a
+      // desktop session whose keyring is locked, every navigation waits for an unlock prompt.
+      '--password-store=basic',
       '--disable-dev-shm-usage',
       '--disable-background-networking',
       '--autoplay-policy=no-user-gesture-required',

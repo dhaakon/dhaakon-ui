@@ -1,8 +1,11 @@
-import { type ReactNode } from 'react';
+'use client';
+
+import { forwardRef, type ReactNode } from 'react';
 import { Switch as AriaSwitch, type SwitchProps as AriaSwitchProps } from 'react-aria-components';
 import { cn } from '../../lib/cn';
 
 export interface SwitchProps extends Omit<AriaSwitchProps, 'children' | 'className'> {
+  /** The label. Omit it only together with an `aria-label`. */
   children?: ReactNode;
   className?: string;
   /** Put the label before the track. */
@@ -16,29 +19,24 @@ export interface SwitchProps extends Omit<AriaSwitchProps, 'children' | 'classNa
  * Use for state that applies immediately; use `Checkbox` inside a form that is
  * submitted.
  */
-export function Switch({ children, className, labelPosition = 'end', ...rest }: SwitchProps) {
+export const Switch = forwardRef<HTMLLabelElement, SwitchProps>(function Switch(
+  { children, className, labelPosition = 'end', ...rest },
+  ref,
+) {
   const track = (
     <span className="dhk-switch__track" aria-hidden>
       <span className="dhk-switch__thumb" />
     </span>
   );
+  const label = children != null && <span className="dhk-switch__label">{children}</span>;
   return (
     <AriaSwitch
       {...rest}
+      ref={ref}
+      data-label-position={labelPosition}
       className={cn('dhk-switch', className)}
-      style={labelPosition === 'start' ? { gridTemplateColumns: '1fr auto' } : undefined}
     >
-      {labelPosition === 'start' ? (
-        <>
-          <span>{children}</span>
-          {track}
-        </>
-      ) : (
-        <>
-          {track}
-          <span>{children}</span>
-        </>
-      )}
+      {labelPosition === 'start' ? <>{label}{track}</> : <>{track}{label}</>}
     </AriaSwitch>
   );
-}
+});

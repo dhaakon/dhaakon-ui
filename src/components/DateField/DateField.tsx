@@ -1,8 +1,10 @@
-import { type ReactNode } from 'react';
+'use client';
+
 import {
-  Label,
-  Text,
-  FieldError,
+  forwardRef,
+  type ForwardedRef, type ReactElement, type ReactNode, type RefAttributes,
+} from 'react';
+import {
   DateField as AriaDateField,
   TimeField as AriaTimeField,
   DateInput,
@@ -13,7 +15,7 @@ import {
   type TimeValue,
 } from 'react-aria-components';
 import { cn } from '../../lib/cn';
-import { hasFieldMessage } from '../../lib/fieldMessage';
+import { ControlLabel, ControlMessages, invalidFrom } from '../Field/ControlParts';
 
 /**
  * The segmented `<DateInput>` body, shared by DateField, TimeField and the
@@ -32,6 +34,7 @@ export interface DateFieldProps<T extends DateValue>
   extends Omit<AriaDateFieldProps<T>, 'children' | 'className'> {
   label?: ReactNode;
   description?: ReactNode;
+  /** Error message; also flips the control into its invalid state. */
   errorMessage?: ReactNode;
   className?: string;
 }
@@ -44,55 +47,50 @@ export interface DateFieldProps<T extends DateValue>
  * `@internationalized/date` objects (`parseDate('2026-09-01')`), not JS `Date`,
  * because a calendar date has no timezone.
  */
-export function DateField<T extends DateValue>({
-  label,
-  description,
-  errorMessage,
-  className,
-  ...rest
-}: DateFieldProps<T>) {
-  const hasError = hasFieldMessage(errorMessage);
+export const DateField = forwardRef(function DateField<T extends DateValue>(
+  { label, description, errorMessage, className, ...rest }: DateFieldProps<T>,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
   return (
-    <AriaDateField {...rest} isInvalid={rest.isInvalid ?? (hasError ? true : undefined)} className={cn('dhk-datefield', className)}>
-      {label != null && <Label className="dhk-control-label">{label}</Label>}
-      <div className="dhk-datefield__box">
-        <Segments />
-      </div>
-      {description != null && !hasError && (
-        <Text slot="description" className="dhk-control-desc">{description}</Text>
-      )}
-      <FieldError className="dhk-control-error">{hasError ? errorMessage : undefined}</FieldError>
+    <AriaDateField
+      {...rest}
+      ref={ref}
+      isInvalid={invalidFrom(rest.isInvalid, errorMessage)}
+      className={cn('dhk-datefield', className)}
+    >
+      {label != null && <ControlLabel isRequired={rest.isRequired}>{label}</ControlLabel>}
+      {/* The input is the box: it is the element React Aria marks hovered,
+          focus-within, invalid and disabled, which is what the box styles key off. */}
+      <Segments className="dhk-datefield__box" />
+      <ControlMessages description={description} errorMessage={errorMessage} />
     </AriaDateField>
   );
-}
+}) as <T extends DateValue>(props: DateFieldProps<T> & RefAttributes<HTMLDivElement>) => ReactElement | null;
 
 export interface TimeFieldProps<T extends TimeValue>
   extends Omit<AriaTimeFieldProps<T>, 'children' | 'className'> {
   label?: ReactNode;
   description?: ReactNode;
+  /** Error message; also flips the control into its invalid state. */
   errorMessage?: ReactNode;
   className?: string;
 }
 
 /** The same segmented treatment for a time of day. 12/24-hour follows the locale. */
-export function TimeField<T extends TimeValue>({
-  label,
-  description,
-  errorMessage,
-  className,
-  ...rest
-}: TimeFieldProps<T>) {
-  const hasError = hasFieldMessage(errorMessage);
+export const TimeField = forwardRef(function TimeField<T extends TimeValue>(
+  { label, description, errorMessage, className, ...rest }: TimeFieldProps<T>,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
   return (
-    <AriaTimeField {...rest} isInvalid={rest.isInvalid ?? (hasError ? true : undefined)} className={cn('dhk-datefield', className)}>
-      {label != null && <Label className="dhk-control-label">{label}</Label>}
-      <div className="dhk-datefield__box">
-        <Segments />
-      </div>
-      {description != null && !hasError && (
-        <Text slot="description" className="dhk-control-desc">{description}</Text>
-      )}
-      <FieldError className="dhk-control-error">{hasError ? errorMessage : undefined}</FieldError>
+    <AriaTimeField
+      {...rest}
+      ref={ref}
+      isInvalid={invalidFrom(rest.isInvalid, errorMessage)}
+      className={cn('dhk-datefield', className)}
+    >
+      {label != null && <ControlLabel isRequired={rest.isRequired}>{label}</ControlLabel>}
+      <Segments className="dhk-datefield__box" />
+      <ControlMessages description={description} errorMessage={errorMessage} />
     </AriaTimeField>
   );
-}
+}) as <T extends TimeValue>(props: TimeFieldProps<T> & RefAttributes<HTMLDivElement>) => ReactElement | null;

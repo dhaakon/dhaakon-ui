@@ -19,13 +19,13 @@ export const Playground: Story = {};
 export const InAField: Story = {
   render: (args) => (
     <div style={{ display: 'grid', gap: '1.5rem', maxWidth: 380 }}>
-      <Field label="Team name" hint="Lowercase, used as the Gitea org slug.">
+      <Field label="Team name" description="Lowercase, used as the Gitea org slug.">
         <Input {...args} placeholder="skunkworks" />
       </Field>
-      <Field label="Service token" required>
+      <Field label="Service token" isRequired>
         <Input {...args} mono placeholder="dccd-shared-service-token" />
       </Field>
-      <Field label="Replicas" error="Must be between 1 and 8.">
+      <Field label="Replicas" errorMessage="Must be between 1 and 8.">
         <Input {...args} type="number" defaultValue={12} />
       </Field>
     </div>

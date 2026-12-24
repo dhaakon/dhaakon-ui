@@ -16,7 +16,7 @@ npm run build-storybook
 
 ## Adding a capability
 
-1. Define its actual behavior and public API. Distinguish reusable capability from visual variant.
+1. Define its actual behavior and public API. Distinguish reusable capability from visual variant. Name props by the rule in `README.md`: `value`, `defaultValue` and `onChange` for a value, `is…` for a state.
 2. Prefer existing React Aria patterns for collections, focus, selection and overlays. Native HTML remains appropriate for semantic content and simple forms.
 3. Cover names, descriptions, keyboard interaction, disabled/empty/error states, controlled state and teardown. Use real-browser checks for layout, focus, CSS/portal inheritance and contrast.
 4. Export through the appropriate existing entry point; keep runtime dependencies external. New styles must be copied by the CSS build.
@@ -29,4 +29,4 @@ Use additive minor versions for new capability and record fixes/behavior changes
 
 ## Scope of the research kit
 
-Telemetry, logs and experiments in the gallery use deterministic fixtures. Components accept consumer data; they do not contact infrastructure. DataGrid arranges a collection toolbar/table/footer and does not promise a virtualized spreadsheet engine. The original editorial identity and inspectable technical workflows take priority over matching a commercial catalogue's template count.
+Telemetry, logs and experiments in the gallery use deterministic fixtures. Components accept consumer data; they do not contact infrastructure. DataView arranges a collection toolbar/table/footer and does not promise a virtualized spreadsheet engine. The original editorial identity and inspectable technical workflows take priority over matching a commercial catalogue's template count.

@@ -21,7 +21,7 @@ export function Install() {
       <p className="doc-p">
         <code className="doc-inline">react-aria-components</code>, its matched <code className="doc-inline">react-aria</code> dependency, <code className="doc-inline">clsx</code>{' '}
         and <code className="doc-inline">tailwind-merge</code> come along as dependencies. React 18 or 19
-        is a peer. <code className="doc-inline">lucide-react</code> is optional.
+        is a peer.
       </p>
       <h2 className="doc-h2">2 · Import the stylesheet, once</h2>
       <p className="doc-p">
@@ -39,7 +39,9 @@ import '@dhaakon/ui/styles.css';`}
         <code className="doc-inline">DhaakonProvider</code> establishes the{' '}
         <code className="doc-inline">.dhk-root</code> baseline — Plex, the paper ground,{' '}
         <code className="doc-inline">box-sizing</code> — and mounts the toast host. Scoping it to a
-        subtree is fine; it will not leak into the rest of an existing app.
+        subtree is fine; it will not leak into the rest of an existing app. It can sit in a Next.js
+        server layout: every module that needs the browser is marked{' '}
+        <code className="doc-inline">'use client'</code>.
       </p>
       <CodeBlock
         standalone
@@ -62,6 +64,8 @@ createRoot(el).render(
       <p className="doc-p">
         Explicit provider themes nest, including their overlay portals. Add <code className="doc-inline">density="compact"</code>{' '}
         for dense controls or <code className="doc-inline">locale="ar-EG"</code> for right-to-left formatting and interaction.
+        Without a <code className="doc-inline">locale</code> it follows <code className="doc-inline">&lt;html lang&gt;</code>,
+        so dates, numbers and reading direction match the language of the page rather than that of the browser.
       </p>
       <p className="doc-p">
         Override any token in your own stylesheet — they are ordinary custom properties:
@@ -78,10 +82,22 @@ createRoot(el).render(
 
       <h2 className="doc-h2">Tailwind v4 projects</h2>
       <p className="doc-p">
-        Optional. Pulls the tokens in as utilities — <code className="doc-inline">bg-paper</code>,{' '}
+        Import the stylesheet from your CSS instead of from JavaScript, into Tailwind's{' '}
+        <code className="doc-inline">components</code> layer. Utilities then win over the kit's own styles, so{' '}
+        <code className="doc-inline">{'<Button className="rounded-lg">'}</code> does what it says. Imported from
+        JavaScript the kit's styles are in no layer, and CSS puts those above every layer, utilities included.
+      </p>
+      <CodeBlock
+        standalone
+        code={`/* app.css */
+@import 'tailwindcss';
+@import '@dhaakon/ui/styles.css' layer(components);
+@import '@dhaakon/ui/theme.css'; /* optional */`}
+      />
+      <p className="doc-p">
+        The last line is optional. It adds the tokens as utilities — <code className="doc-inline">bg-paper</code>,{' '}
         <code className="doc-inline">text-ink</code>, <code className="doc-inline">font-mono</code>.
       </p>
-      <CodeBlock standalone code={`@import 'tailwindcss';\n@import '@dhaakon/ui/theme.css';`} />
 
       <h2 className="doc-h2">Entry points</h2>
       <CodeBlock

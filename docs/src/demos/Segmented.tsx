@@ -7,7 +7,7 @@ export default function Demo() {
       <Segmented
         aria-label="Practice perspective"
         value={value}
-        onValueChange={setValue}
+        onChange={setValue}
         options={[
           { value: "make", label: "Make" },
           { value: "question", label: "Question" },

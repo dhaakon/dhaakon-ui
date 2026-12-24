@@ -1,6 +1,6 @@
 // Ship the stylesheet + fonts verbatim. No preprocessor: the CSS is authored
 // as plain CSS with custom properties, so `dist` is a straight copy.
-import { cp, mkdir, readdir, readFile, access } from 'node:fs/promises';
+import { cp, mkdir, readdir, readFile, writeFile, access } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -19,6 +19,9 @@ await cp(join(src, 'fonts', 'OFL.txt'), join(dist, 'fonts', 'OFL.txt'));
 for (const f of fonts.filter((n) => n.endsWith('.woff2'))) {
   await cp(join(src, 'fonts', f), join(dist, 'fonts', f));
 }
+
+// TypeScript 6 and later look for a declaration behind `import '@dhaakon/ui/styles.css'` too.
+await writeFile(join(dist, 'css.d.ts'), '/** The stylesheets are imported for their effect and export nothing. */\nexport {};\n');
 
 // Guard: every `@import` target in the entry stylesheet must exist in dist.
 const entry = await readFile(join(dist, 'dhaakon-ui.css'), 'utf8');

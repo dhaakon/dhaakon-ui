@@ -1,3 +1,5 @@
+'use client';
+
 import { type ReactNode } from 'react';
 import {
   DisclosureGroup,
@@ -30,21 +32,24 @@ export interface AccordionItemProps extends Omit<DisclosureProps, 'className' | 
   /** The always-visible header. */
   title: ReactNode;
   children: ReactNode;
-  /** Heading level for the trigger — match the surrounding document outline. */
-  level?: 2 | 3 | 4 | 5 | 6;
+  /**
+   * Heading level for the trigger — match the surrounding document outline.
+   * Default 3. Named as on every composite that renders a heading.
+   */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
   className?: string;
 }
 
 export function AccordionItem({
   title,
   children,
-  level = 3,
+  headingLevel = 3,
   className,
   ...rest
 }: AccordionItemProps) {
   return (
     <Disclosure {...rest} className={cn('dhk-accordion__item', className)}>
-      <Heading level={level}>
+      <Heading level={headingLevel} className="dhk-accordion__heading">
         <AriaButton slot="trigger" className="dhk-accordion__trigger">
           <span>{title}</span>
           <ChevronDownIcon className="dhk-accordion__chevron" />

@@ -1,0 +1,243 @@
+/* The 1.0 release page. Loaded with the page, not with the docs shell. */
+.rel-exhibit {
+  display: grid;
+  gap: var(--dhk-space-4);
+  min-inline-size: 0;
+  margin-block: var(--dhk-space-6);
+  padding: var(--dhk-space-5);
+  border: 1px solid var(--dhk-border);
+  background: var(--dhk-surface);
+}
+.rel-exhibit__title {
+  margin: 0;
+  font-size: var(--dhk-text-lg);
+  font-weight: var(--dhk-weight-medium, 500);
+}
+.rel-exhibit__claims {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--dhk-space-4);
+  margin: 0;
+}
+.rel-exhibit__claims > div {
+  min-inline-size: 0;
+  padding-inline-start: var(--dhk-space-3);
+  border-inline-start: 2px solid var(--dhk-border-strong);
+}
+.rel-exhibit__claims > div:last-child { border-inline-start-color: var(--dhk-accent); }
+.rel-exhibit__claims dt {
+  font: 600 var(--dhk-text-xs)/1.5 var(--dhk-font-mono);
+  letter-spacing: 0.06em;
+  color: var(--dhk-text-muted);
+}
+.rel-exhibit__claims dd {
+  margin: var(--dhk-space-1) 0 0;
+  font-size: var(--dhk-text-sm);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.rel-exhibit__claims code,
+.doc-lede code {
+  font: 0.92em var(--dhk-font-mono);
+}
+.rel-exhibit__stage {
+  display: grid;
+  gap: var(--dhk-space-4);
+  min-inline-size: 0;
+  padding-block-start: var(--dhk-space-4);
+  border-block-start: 1px solid var(--dhk-border);
+}
+
+.rel-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: var(--dhk-space-5);
+  min-inline-size: 0;
+}
+.rel-pane {
+  display: grid;
+  align-content: start;
+  gap: var(--dhk-space-3);
+  min-inline-size: 0;
+}
+.rel-pane__label {
+  margin: 0;
+  font: var(--dhk-text-xs)/1.5 var(--dhk-font-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dhk-text-muted);
+}
+.rel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--dhk-space-3) var(--dhk-space-5);
+  min-inline-size: 0;
+}
+.rel-row--top { align-items: flex-start; }
+.rel-stack {
+  display: grid;
+  gap: var(--dhk-space-4);
+  min-inline-size: 0;
+}
+
+.rel-readout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--dhk-space-2);
+  margin: 0;
+  min-inline-size: 0;
+  font: var(--dhk-text-xs)/1.6 var(--dhk-font-mono);
+}
+.rel-readout__label { color: var(--dhk-text-muted); }
+.rel-readout__value {
+  padding: 0 var(--dhk-space-2);
+  background: var(--dhk-surface-inset);
+  border: 1px solid var(--dhk-border);
+  overflow-wrap: anywhere;
+}
+
+/* A nested kit root: its own theme or locale, padded like a specimen card. */
+.rel-scope {
+  display: grid;
+  gap: var(--dhk-space-4);
+  min-inline-size: 0;
+  padding: var(--dhk-space-4);
+  border: 1px solid var(--dhk-border);
+}
+
+/* 0.5's dark-theme fills, drawn from the values Chrome measured. No text lives here. */
+.rel-ink {
+  display: grid;
+  gap: var(--dhk-space-4);
+  padding: var(--dhk-space-4);
+  background: rgb(13, 13, 12);
+  border: 1px solid rgba(240, 238, 232, 0.16);
+}
+.rel-ink__bar {
+  block-size: 4px;
+  background: rgba(240, 238, 232, 0.12);
+}
+.rel-ink__bar > span {
+  display: block;
+  inline-size: 62%;
+  block-size: 100%;
+  background: rgb(16, 16, 16);
+}
+.rel-ink__pages,
+.rel-ink__tabs {
+  display: flex;
+  gap: var(--dhk-space-2);
+}
+.rel-ink__pages > span {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid rgba(240, 238, 232, 0.16);
+}
+.rel-ink__pages > .is-current { background: rgb(16, 16, 16); }
+.rel-ink__tabs > span {
+  inline-size: 4.5rem;
+  block-size: 1.75rem;
+  border-block-end: 2px solid transparent;
+  background: rgba(240, 238, 232, 0.05);
+}
+.rel-ink__tabs > .is-current { border-block-end-color: rgb(16, 16, 16); }
+
+/* 0.5 read the level from the wrong element, so every fill kept the default colour. */
+.rel-v05-meter .dhk-meter__fill { background: var(--dhk-success) !important; }
+
+.rel-native {
+  display: grid;
+  gap: var(--dhk-space-3);
+  justify-items: start;
+  min-inline-size: 0;
+}
+.rel-native label { font-size: var(--dhk-text-sm); }
+.rel-native input { font: inherit; padding: 0.25rem 0.5rem; }
+.rel-scrollbox {
+  inline-size: 100%;
+  max-block-size: 5.5rem;
+  overflow: auto;
+  border: 1px solid var(--dhk-border);
+  padding: var(--dhk-space-2) var(--dhk-space-3);
+}
+.rel-scrollbox p {
+  margin: 0;
+  font-size: var(--dhk-text-sm);
+  line-height: 1.7;
+}
+
+.rel-code {
+  margin: 0;
+  padding: var(--dhk-space-3);
+  background: var(--dhk-surface-inset);
+  border: 1px solid var(--dhk-border);
+  font: var(--dhk-text-xs)/1.7 var(--dhk-font-mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.rel-popover {
+  margin: 0;
+  max-inline-size: 16rem;
+  font-size: var(--dhk-text-sm);
+  line-height: 1.6;
+}
+
+.rel-table-wrap { min-inline-size: 0; }
+.rel-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--dhk-text-sm);
+  line-height: 1.55;
+  table-layout: fixed;
+}
+.rel-table th,
+.rel-table td {
+  padding: var(--dhk-space-2) var(--dhk-space-3) var(--dhk-space-2) 0;
+  border-block-end: 1px solid var(--dhk-border);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.rel-table thead th {
+  font: 600 var(--dhk-text-xs)/1.5 var(--dhk-font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--dhk-text-muted);
+}
+.rel-table tbody th { font-weight: var(--dhk-weight-medium, 500); inline-size: 26%; }
+.rel-table--code td { font: var(--dhk-text-xs)/1.7 var(--dhk-font-mono); }
+
+.rel-tour {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1px;
+  margin: var(--dhk-space-5) 0 0;
+  padding: 1px;
+  list-style: none;
+  background: var(--dhk-border);
+}
+.rel-tour a {
+  display: grid;
+  gap: var(--dhk-space-1);
+  block-size: 100%;
+  padding: var(--dhk-space-4);
+  background: var(--dhk-surface);
+  color: var(--dhk-text);
+  text-decoration: none;
+}
+.rel-tour a:hover,
+.rel-tour a:focus-visible { background: var(--dhk-surface-inset); }
+.rel-tour__name { font-weight: var(--dhk-weight-medium, 500); }
+.rel-tour__sum {
+  font-size: var(--dhk-text-sm);
+  line-height: 1.55;
+  color: var(--dhk-text-muted);
+}
+
+@media (max-width: 40rem) {
+  .rel-exhibit { padding: var(--dhk-space-4); }
+  .rel-table { font-size: var(--dhk-text-xs); }
+  .rel-table th, .rel-table td { padding-inline-end: var(--dhk-space-2); }
+}

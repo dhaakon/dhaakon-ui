@@ -35,6 +35,9 @@
   --dhk-line-on-dark: rgba(240, 238, 232, 0.22);
 
   /* ---- semantic (light) ------------------------------------------- */
+  /* Which browser scheme matches these colours. `.dhk-root` applies it, so native
+     controls, scrollbars and form autofill follow the theme however it was chosen. */
+  --dhk-color-scheme: light;
   --dhk-bg: var(--dhk-paper);
   --dhk-surface: var(--dhk-paper);
   --dhk-surface-raised: var(--dhk-paper-bright);
@@ -123,6 +126,7 @@
 
 :root[data-theme='dark'],
 .dhk-dark {
+  --dhk-color-scheme: dark;
   --dhk-bg: #0d0d0c;
   --dhk-surface: #141412;
   --dhk-surface-raised: #1b1b18;
@@ -147,6 +151,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']):not(.dhk-light) {
+    --dhk-color-scheme: dark;
     --dhk-bg: #0d0d0c;
     --dhk-surface: #141412;
     --dhk-surface-raised: #1b1b18;
@@ -172,6 +177,7 @@
 /* Explicit nested scopes override inherited OS/root themes without touching <html>. */
 .dhk-light {
   color-scheme: light;
+  --dhk-color-scheme: light;
   --dhk-bg: var(--dhk-paper);
   --dhk-surface: var(--dhk-paper);
   --dhk-surface-raised: var(--dhk-paper-bright);
@@ -218,6 +224,7 @@
  * ============================================================== */
 
 .dhk-root {
+  color-scheme: var(--dhk-color-scheme);
   font-family: var(--dhk-font-sans);
   font-weight: var(--dhk-weight-light);
   font-size: var(--dhk-text-base);
@@ -315,6 +322,13 @@
 .dhk-btn[aria-disabled='true'] {
   opacity: 0.4;
   pointer-events: none;
+}
+/* Pending is not disabled: the button stays focusable and hoverable (a tooltip on it still
+   opens), and reads as busy rather than unavailable. */
+.dhk-btn[data-pending] {
+  opacity: 0.7;
+  pointer-events: auto;
+  cursor: progress;
 }
 .dhk-btn--sm {
   --_h: var(--dhk-control-height-sm);
@@ -440,6 +454,12 @@
     border-color var(--dhk-duration) var(--dhk-ease),
     background-color var(--dhk-duration) var(--dhk-ease);
 }
+/* The height tokens are the outer height of a control, so that a field and the
+   button beside it line up. The browser centres a single line by itself; block
+   padding would only add to the token. */
+.dhk-input {
+  padding-block: 0;
+}
 .dhk-textarea {
   min-height: calc(var(--dhk-control-height-md) * 2.4);
   resize: vertical;
@@ -450,13 +470,19 @@
 }
 .dhk-input:hover,
 .dhk-textarea:hover {
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
 }
 .dhk-input:focus,
 .dhk-textarea:focus {
   outline: none;
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
   box-shadow: inset 0 -2px 0 var(--dhk-focus);
+}
+/* Read-only is a state of its own: readable and selectable, visibly not editable. */
+.dhk-input[readonly],
+.dhk-textarea[readonly] {
+  background: var(--dhk-surface-inset);
+  border-style: dashed;
 }
 .dhk-input:disabled,
 .dhk-textarea:disabled {
@@ -505,7 +531,7 @@
     transform var(--dhk-duration) var(--dhk-ease);
 }
 .dhk-card--interactive:hover {
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
 }
 .dhk-card__header {
   display: flex;
@@ -637,7 +663,7 @@
 }
 .dhk-tabs__tab[aria-selected='true'] {
   color: var(--dhk-text);
-  border-bottom-color: var(--dhk-ink);
+  border-bottom-color: var(--dhk-text);
 }
 .dhk-tabs__tab:disabled,
 .dhk-tabs__tab[data-disabled] {
@@ -669,13 +695,13 @@
 }
 .dhk-table caption {
   padding: var(--dhk-space-3) var(--dhk-space-4);
-  text-align: left;
+  text-align: start;
   color: var(--dhk-text-muted);
   font-size: var(--dhk-text-xs);
   border-bottom: 1px solid var(--dhk-border);
 }
 .dhk-table th {
-  text-align: left;
+  text-align: start;
   font-family: var(--dhk-font-condensed);
   font-weight: var(--dhk-weight-semibold);
   font-size: var(--dhk-text-2xs);
@@ -704,7 +730,7 @@
   padding: var(--dhk-space-2) var(--dhk-space-3);
 }
 .dhk-table__num {
-  text-align: right;
+  text-align: end;
   font-family: var(--dhk-font-mono);
   font-size: var(--dhk-text-xs);
 }
@@ -714,6 +740,9 @@
  * ============================================================== */
 
 .dhk-dialog {
+  /* The browser's own, said again: a reset such as Tailwind's takes it away,
+     and the dialog then opens in the top left corner. */
+  margin: auto;
   width: min(32rem, calc(100vw - 2 * var(--dhk-space-5)));
   max-height: calc(100dvh - 2 * var(--dhk-space-8));
   padding: 0;
@@ -729,6 +758,13 @@
 }
 .dhk-dialog[open] {
   animation: dhk-dialog-in var(--dhk-duration) var(--dhk-ease);
+}
+/* For the instant between mounting the content and `showModal()`: laid out where
+   it is about to appear, so a field inside can take focus. It is never painted. */
+.dhk-dialog[data-opening]:not([open]) {
+  display: block;
+  position: fixed;
+  inset: 0;
 }
 @keyframes dhk-dialog-in {
   from {
@@ -767,9 +803,11 @@
   width: 1.75rem;
   height: 1.75rem;
   margin: -0.25rem -0.25rem 0 0;
+  padding: 0;
   border: none;
   background: none;
   color: var(--dhk-text-muted);
+  font-size: var(--dhk-text-sm);
   cursor: pointer;
   transition: color var(--dhk-duration) var(--dhk-ease);
 }
@@ -797,7 +835,7 @@
   position: fixed;
   z-index: var(--dhk-z-toast);
   bottom: var(--dhk-space-5);
-  right: var(--dhk-space-5);
+  inset-inline-end: var(--dhk-space-5);
   display: flex;
   flex-direction: column;
   gap: var(--dhk-space-3);
@@ -813,8 +851,8 @@
   background: var(--dhk-surface-raised);
   color: var(--dhk-text);
   border: 1px solid var(--dhk-border-strong);
-  border-left-width: 3px;
-  border-left-color: var(--dhk-ink);
+  border-inline-start-width: 3px;
+  border-inline-start-color: var(--dhk-text);
   border-radius: var(--dhk-radius);
   box-shadow: var(--dhk-shadow-overlay);
   animation: dhk-toast-in var(--dhk-duration-slow) var(--dhk-ease);
@@ -826,19 +864,19 @@
   }
 }
 .dhk-toast[data-tone='accent'] {
-  border-left-color: var(--dhk-accent);
+  border-inline-start-color: var(--dhk-accent);
 }
 .dhk-toast[data-tone='info'] {
-  border-left-color: var(--dhk-info);
+  border-inline-start-color: var(--dhk-info);
 }
 .dhk-toast[data-tone='success'] {
-  border-left-color: var(--dhk-success);
+  border-inline-start-color: var(--dhk-success);
 }
 .dhk-toast[data-tone='warning'] {
-  border-left-color: var(--dhk-warning);
+  border-inline-start-color: var(--dhk-warning);
 }
 .dhk-toast[data-tone='danger'] {
-  border-left-color: var(--dhk-danger);
+  border-inline-start-color: var(--dhk-danger);
 }
 .dhk-toast__title {
   font-family: var(--dhk-font-condensed);
@@ -856,6 +894,15 @@
   grid-row: 1;
   grid-column: 2;
   align-self: start;
+  display: grid;
+  place-items: center;
+  /* 24px: the smallest pointer target WCAG 2.2 allows. It reaches into the
+     padding around it, so that the title row keeps its height. */
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-block: -0.25rem;
+  margin-inline: 0 -0.25rem;
+  padding: 0;
   border: none;
   background: none;
   color: var(--dhk-text-subtle);

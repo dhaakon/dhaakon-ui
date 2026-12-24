@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
@@ -14,6 +14,8 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
   tabs?: ReactNode;
   /** Drop the bottom rule, for when the content below draws its own. */
   flush?: boolean;
+  /** Level of the title heading. Default 1; lower it when the page already has an `h1`. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 /**
@@ -23,7 +25,7 @@ export interface PageHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'titl
  * Keep `actions` to one primary and one or two secondary. A header with five
  * buttons is a menu wearing a disguise.
  */
-export function PageHeader({
+export const PageHeader = forwardRef<HTMLElement, PageHeaderProps>(function PageHeader({
   title,
   badge,
   description,
@@ -31,19 +33,22 @@ export function PageHeader({
   actions,
   tabs,
   flush,
+  headingLevel = 1,
   className,
   children,
   ...rest
-}: PageHeaderProps) {
+}, ref) {
+  const Heading = `h${headingLevel}` as 'h1';
   return (
-    <header className={cn('dhk-pageheader', flush && 'dhk-pageheader--flush', className)} {...rest}>
+    <header ref={ref} className={cn('dhk-pageheader', flush && 'dhk-pageheader--flush', className)} {...rest}>
       {breadcrumbs}
       <div className="dhk-pageheader__row">
-        <div style={{ minWidth: 0 }}>
-          <h1 className="dhk-pageheader__title">
-            {title}
+        <div className="dhk-pageheader__text">
+          {/* The badge sits beside the heading, not in it: a status chip is not part of the page's name. */}
+          <div className="dhk-pageheader__titlerow">
+            <Heading className="dhk-pageheader__title">{title}</Heading>
             {badge}
-          </h1>
+          </div>
           {description != null && <p className="dhk-pageheader__desc">{description}</p>}
         </div>
         {actions != null && <div className="dhk-pageheader__actions">{actions}</div>}
@@ -52,28 +57,28 @@ export function PageHeader({
       {tabs}
     </header>
   );
-}
+});
 
 export interface SectionHeaderProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   title: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
-  /** Heading level — match the surrounding document outline. */
-  level?: 2 | 3 | 4;
+  /** Heading level — match the surrounding document outline. Default 2. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 /** A smaller ruled heading for a block within a page. */
-export function SectionHeader({
+export const SectionHeader = forwardRef<HTMLDivElement, SectionHeaderProps>(function SectionHeader({
   title,
   description,
   actions,
-  level = 2,
+  headingLevel = 2,
   className,
   ...rest
-}: SectionHeaderProps) {
-  const H = `h${level}` as 'h2';
+}, ref) {
+  const H = `h${headingLevel}` as 'h2';
   return (
-    <div className={cn('dhk-sectionheader', className)} {...rest}>
+    <div ref={ref} className={cn('dhk-sectionheader', className)} {...rest}>
       <div>
         <H className="dhk-sectionheader__title">{title}</H>
         {description != null && <p className="dhk-sectionheader__desc">{description}</p>}
@@ -81,4 +86,4 @@ export function SectionHeader({
       {actions}
     </div>
   );
-}
+});

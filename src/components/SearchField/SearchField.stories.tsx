@@ -24,3 +24,13 @@ export const NoLabel: Story = {
   args: { label: undefined, 'aria-label': 'Search services' },
   render: (a) => <div style={{ maxWidth: 320 }}><SearchField {...a} /></div>,
 };
+
+export const Invalid: Story = {
+  args: { defaultValue: 'postgress', errorMessage: 'No container has that name.' },
+  render: (a) => <div style={{ maxWidth: 320 }}><SearchField {...a} /></div>,
+};
+
+export const Disabled: Story = {
+  args: { defaultValue: 'postgres', isDisabled: true },
+  render: (a) => <div style={{ maxWidth: 320 }}><SearchField {...a} /></div>,
+};

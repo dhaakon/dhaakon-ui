@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export interface SiteFooterProps extends HTMLAttributes<HTMLElement> {
@@ -6,12 +6,12 @@ export interface SiteFooterProps extends HTMLAttributes<HTMLElement> {
   /** e.g. "© 2026 David Poyner". */
   copyright?: ReactNode;
   /** Extra right-hand items (nav links, social). */
-  items?: ReactNode[];
+  items?: readonly ReactNode[];
 }
 
-export function SiteFooter({ email, copyright, items = [], className, ...rest }: SiteFooterProps) {
+export const SiteFooter = forwardRef<HTMLElement, SiteFooterProps>(function SiteFooter({ email, copyright, items = [], className, ...rest }, ref) {
   return (
-    <footer className={cn('dhk-sitefooter', className)} {...rest}>
+    <footer ref={ref} className={cn('dhk-sitefooter', className)} {...rest}>
       <a className="dhk-sitefooter__email" href={`mailto:${email}`}>
         {email}
       </a>
@@ -23,4 +23,4 @@ export function SiteFooter({ email, copyright, items = [], className, ...rest }:
       </span>
     </footer>
   );
-}
+});

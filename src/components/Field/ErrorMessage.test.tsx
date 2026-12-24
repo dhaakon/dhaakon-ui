@@ -17,8 +17,8 @@ import { Calendar, RangeCalendar } from '../Calendar/Calendar';
 
 const props = { label: 'Research input', description: 'Helpful description' };
 const controls: [string, (error: ReactNode) => ReactNode][] = [
-  ['Field/Input', (error) => <Field label={props.label} hint={props.description} error={error}><Input /></Field>],
-  ['Field/Textarea', (error) => <Field label={props.label} hint={props.description} error={error}><Textarea /></Field>],
+  ['Field/Input', (error) => <Field label={props.label} description={props.description} errorMessage={error}><Input /></Field>],
+  ['Field/Textarea', (error) => <Field label={props.label} description={props.description} errorMessage={error}><Textarea /></Field>],
   ['Select', (errorMessage) => <Select {...props} errorMessage={errorMessage}><SelectItem id="local">Local</SelectItem></Select>],
   ['MultiSelect', (errorMessage) => <MultiSelect {...props} options={[{ id: 'local', label: 'Local' }]} errorMessage={errorMessage} />],
   ['ComboBox', (errorMessage) => <ComboBox {...props} errorMessage={errorMessage}><SelectItem id="local">Local</SelectItem></ComboBox>],
@@ -99,11 +99,11 @@ describe('ReactNode error content', () => {
   });
 
   it('treats empty fragments as absent and preserves content inside fragments', () => {
-    const { rerender } = render(<Field label="Research input" hint="Helpful description" error={<>{false}</>}><Input /></Field>);
+    const { rerender } = render(<Field label="Research input" description="Helpful description" errorMessage={<>{false}</>}><Input /></Field>);
     const input = screen.getByRole('textbox');
     expect(input).not.toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAccessibleDescription('Helpful description');
-    rerender(<Field label="Research input" hint="Helpful description" error={<>{0}</>}><Input /></Field>);
+    rerender(<Field label="Research input" description="Helpful description" errorMessage={<>{0}</>}><Input /></Field>);
     expect(input).toHaveAttribute('aria-invalid', 'true');
     expect(input).toHaveAccessibleDescription('0');
   });

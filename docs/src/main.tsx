@@ -35,6 +35,9 @@ const Editorial = lazy(() =>
 const Accessibility = lazy(() =>
   import("./pages/Accessibility").then((m) => ({ default: m.Accessibility })),
 );
+const Release = lazy(() =>
+  import("./pages/Release").then((m) => ({ default: m.Release })),
+);
 const AgentSkill = lazy(() =>
   import("./pages/AgentSkill").then((m) => ({ default: m.AgentSkill })),
 );
@@ -53,6 +56,7 @@ const router = createHashRouter([
       { path: "accessibility", element: <Accessibility /> },
       { path: "agent-skill", element: <AgentSkill /> },
       { path: "showcase", element: <Showcase /> },
+      { path: "release", element: <Release /> },
       { path: "components", element: <ComponentIndex /> },
       { path: "components/:slug", element: <ComponentPage /> },
       {

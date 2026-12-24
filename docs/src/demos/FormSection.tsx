@@ -5,7 +5,7 @@ export default function Demo() {
   return (
     <>
       <FormSection title="General" description="How this team appears across Gitea, Zulip and the board.">
-        <Field label="Team name" hint="Lowercase — used as the Gitea org slug.">
+        <Field label="Team name" description="Lowercase — used as the Gitea org slug.">
           <Input defaultValue="skunkworks" />
         </Field>
         <Field label="Description">
@@ -14,7 +14,7 @@ export default function Demo() {
       </FormSection>
       <FormSection title="Defaults" description="Applied to every agent this team spawns.">
         <Field label="Model">
-          <Select aria-label="Model" defaultSelectedKey="sonnet">
+          <Select aria-label="Model" defaultValue="sonnet">
             <SelectItem id="opus">claude-opus-5</SelectItem>
             <SelectItem id="sonnet">claude-sonnet-5</SelectItem>
           </Select>

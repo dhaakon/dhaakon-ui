@@ -33,7 +33,7 @@
 - **Accessible by construction.** Complex interactions use [React Aria](https://react-spectrum.adobe.com/react-aria/); everything else is semantic HTML with tested composition. Light/dark, compact/comfortable density and right-to-left locales are first-class.
 - **Executable release checks.** Lint, strict types, unit tests, a packed-artifact/SSR check and a browser gate that walks every documented demo.
 
-Version **0.5.2** is an original system benchmarked against professional UI-kit capabilities — not a claim of complete parity with any commercial kit. See [release boundaries and scope](#release-boundaries-and-scope) for what it does not claim.
+Version **1.0.0** is an original system benchmarked against professional UI-kit capabilities — not a claim of complete parity with any commercial kit. See [release boundaries and scope](#release-boundaries-and-scope) for what it does not claim.
 
 ## Explore the docs
 
@@ -57,7 +57,7 @@ npm install @dhaakon/ui
 # or: pnpm add @dhaakon/ui · yarn add @dhaakon/ui
 ```
 
-**Peer dependencies:** `react` and `react-dom` 18 or 19. `lucide-react` is optional (used for icons in some demos). React Aria, `clsx` and `tailwind-merge` install automatically.
+**Peer dependencies:** `react` and `react-dom` 18 or 19. React Aria, `clsx` and `tailwind-merge` install automatically.
 
 The docs site documents the current source, which can be ahead of the latest npm release — check [the published version](https://www.npmjs.com/package/@dhaakon/ui) before relying on a newly documented API. To try unreleased work, build a tarball from a clone with `npm run build && npm pack` and install that.
 
@@ -71,7 +71,7 @@ import { CodeSnippet } from '@dhaakon/ui/app';
 export function App() {
   return (
     <DhaakonProvider theme="dark" density="comfortable" locale="en-US">
-      <Field label="Experiment name" hint="A stable, reproducible identifier.">
+      <Field label="Experiment name" description="A stable, reproducible identifier.">
         <Input defaultValue="signal-041" />
       </Field>
       <Drawer title="Experiment manifest" trigger={<Button>Inspect</Button>}>
@@ -86,7 +86,9 @@ export function App() {
 
 - omit `theme` to inherit the document/OS setting, or nest explicit `light`/`dark` scopes independently;
 - `density="compact"` tightens controls for dense tools;
-- `locale="ar-EG"` (or any RTL locale) switches formatting and interaction direction.
+- `locale="ar-EG"` (or any RTL locale) switches formatting and interaction direction. Without one it follows `<html lang>`, so the kit speaks the language of the page, not that of the visitor's browser.
+
+Attributes such as `id`, `style` and `data-*` go to the element it renders.
 
 ## Entry points
 
@@ -100,6 +102,8 @@ export function App() {
 | `@dhaakon/ui/tokens` | Build-time token data, without React |
 | `@dhaakon/ui/fonts/*` | Bundled font assets and OFL notice |
 
+Every module is a file of its own, so a bundler keeps only what you import. Modules that need the browser are marked `'use client'`, and the rest render as React Server Components: in Next.js you can import from any entry in a server component.
+
 ## Design tokens and theming
 
 CSS custom properties are the runtime source of truth; `@dhaakon/ui/tokens` exposes the same values for build-time use.
@@ -112,7 +116,19 @@ density.compact.md;    // '2rem'
 motion.ease;           // 'cubic-bezier(0.16, 1, 0.3, 1)'
 ```
 
-Use semantic text/surface tokens in theme-aware components. Raw orange is for signals and backgrounds; `--dhk-accent-text` is the readable text variant. Tailwind v4 projects can add `@dhaakon/ui/theme.css` for the raw palette and type utilities.
+Use semantic text/surface tokens in theme-aware components. Raw orange is for signals and backgrounds; `--dhk-accent-text` is the readable text variant.
+
+### With Tailwind v4
+
+Import the stylesheet from your CSS instead of from JavaScript, into Tailwind's `components` layer:
+
+```css
+@import 'tailwindcss';
+@import '@dhaakon/ui/styles.css' layer(components);
+@import '@dhaakon/ui/theme.css'; /* optional: the raw palette and type as utilities */
+```
+
+Utilities then win over the kit's own styles, so `<Button className="rounded-lg">` does what it says. Imported from JavaScript the kit's styles are in no layer, and CSS puts those above every layer, utilities included.
 
 ## Capability map
 
@@ -125,7 +141,7 @@ Use semantic text/surface tokens in theme-aware components. Raw orange is for si
 | Containment | Card, Tabs, Accordion, native Dialog, React Aria Modal/Popover/Drawer |
 | Feedback | Alert, Toast, Progress/ring, Meter, Spinner/Skeleton, EmptyState, Tooltip |
 | Identity / navigation | Logo, Avatar, FeaturedIcon, Breadcrumbs, Pagination |
-| Application composition | AppShell, HeaderNav, SidebarNav, PageHeader, metrics, StatList, ActivityFeed, DataGrid, FilterBar, FileList, forms, OTP, confirmation, notifications, login/error pages |
+| Application composition | AppShell, HeaderNav, SidebarNav, PageHeader, metrics, StatList, ActivityFeed, DataView, FilterBar, FileList, forms, OTP, confirmation, notifications, login/error pages |
 | Research instruments | TelemetryChart, CodeSnippet, LogViewer, functional fixture workflows |
 | Editorial | DisplayHeading, Marker, SectionIntro/SectionMarker, NumberedList, ProgramCard, OfferCard, ProcessStep, Segmented, CapabilityIndex, FieldNote, LogoMarquee, CtaLink, SiteFooter, StatusBar |
 
@@ -144,8 +160,8 @@ The [workbench](https://ui.dhaakon.com/#/workbench) runs, stops, filters, inspec
 ## Accessibility and interaction contracts
 
 - Use the kit `Button` (or React Aria's) with Aria triggers. Native `onClick`, `disabled`, form attributes and refs keep working; `onPress` and `isPending` are additive.
-- `Field` associates its label, hint, error and required state with the control.
-- `Tabs` keeps `value` / `defaultValue` / `onValueChange` while using React Aria behavior.
+- `Field` associates its label, `description`, `errorMessage` and `isRequired` with the control.
+- Names follow one rule. A value is `value`, `defaultValue` and `onChange`; a state is `isOpen`, `isInvalid`, `isRequired` or `isDisabled`. Only the attributes of a native element keep their native names, such as `disabled` and `required` on `Input`.
 - `VerificationCodeInput` keeps its digits-string API but renders one native OTP input with visual cells, so selection, deletion and autofill behave normally.
 
 Application content still needs accessible names, meaningful error recovery and assistive-technology testing. Automated checks are not screen-reader certification.
@@ -232,9 +248,9 @@ tests/          browser gate and integration tests
 
 ## Release boundaries and scope
 
-Versioned commits and tags, docs deployments, npm publishing and consumer upgrades are separate steps — a docs deployment never silently upgrades another application. Tags: `v0.5.0`, `v0.5.1`, `v0.5.2`. To release, update `CHANGELOG.md`, bump the version, commit and tag, then run `npm publish` — `prepublishOnly` runs `npm run check` first and `publishConfig` publishes publicly to npmjs.
+Versioned commits and tags, docs deployments, npm publishing and consumer upgrades are separate steps — a docs deployment never silently upgrades another application. Tags: `v0.5.0`, `v0.5.1`, `v0.5.2` (tagged, never published). To release, update `CHANGELOG.md`, bump the version, commit and tag, then run `npm publish` — `prepublishOnly` runs `npm run check` first and `publishConfig` publishes publicly to npmjs.
 
-Not claimed: a Figma library, rich-text editor, GPU charting, production log ingestion, or a virtualized/editable spreadsheet engine. `DataGrid` is a toolbar/table/footer layout, not that engine. See the [contribution notes](CONTRIBUTING.md) for the development workflow.
+Not claimed: a Figma library, rich-text editor, GPU charting, production log ingestion, or a virtualized/editable spreadsheet engine. `DataView` is a toolbar/table/footer layout, not that engine. See the [contribution notes](CONTRIBUTING.md) for the development workflow.
 
 ## Fonts and licensing
 

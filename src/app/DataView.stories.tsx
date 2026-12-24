@@ -1,9 +1,22 @@
 import { useMemo, useState } from 'react';
-import { DataGrid, FilterBar, PaginationBar } from '@dhaakon/ui/app';
-import {
-  Badge, Button, DataCell, DataColumn, DataRow, DataTable, DataTableBody, DataTableHeader,
-  EmptyState, FeaturedIcon, SearchField, Select, SelectItem,
-} from '@dhaakon/ui';
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { DataView } from './DataView';
+import { FilterBar } from './FilterBar';
+import { PaginationBar } from './PaginationBar';
+import { DataTable, DataTableHeader, DataTableBody, DataColumn, DataRow, DataCell } from '../components/DataTable/DataTable';
+import { SearchField } from '../components/SearchField/SearchField';
+import { Select, SelectItem } from '../components/Select/Select';
+import { Button } from '../components/Button/Button';
+import { Badge } from '../components/Badge/Badge';
+import { EmptyState } from '../components/EmptyState/EmptyState';
+import { FeaturedIcon } from '../components/FeaturedIcon/FeaturedIcon';
+
+const meta: Meta = {
+  title: 'Composites/DataView',
+  parameters: { layout: 'padded', controls: { disable: true } },
+};
+export default meta;
+type Story = StoryObj;
 
 const ALL = [
   { id: '1', name: 'brain', port: 21700, mem: 104, status: 'running' },
@@ -11,36 +24,41 @@ const ALL = [
   { id: '3', name: 'zulip', port: 21726, mem: 4300, status: 'running' },
   { id: '4', name: 'openproject', port: 21725, mem: 1900, status: 'stopped' },
   { id: '5', name: 'grafana', port: 21731, mem: 272, status: 'running' },
+  { id: '6', name: 'prometheus', port: 21730, mem: 41, status: 'running' },
 ];
 
-export default function Demo() {
+function Grid({ forceEmpty }: { forceEmpty?: boolean }) {
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<string | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [status, setStatus] = useState<string | null>(null);
 
-  const rows = useMemo(
-    () => ALL.filter((r) => r.name.includes(query.toLowerCase()) && (status == null || r.status === status)),
-    [query, status],
-  );
+  const rows = useMemo(() => {
+    if (forceEmpty) return [];
+    return ALL.filter(
+      (r) => r.name.includes(query.toLowerCase()) && (status == null || r.status === status),
+    );
+  }, [query, status, forceEmpty]);
+
+  const applied = status ? [{ id: 'status', label: `status: ${status}` }] : [];
 
   return (
-    <DataGrid
+    <DataView
       isEmpty={rows.length === 0}
       toolbar={
         <FilterBar
           search={<SearchField aria-label="Search services" placeholder="Search services" value={query} onChange={setQuery} />}
           filters={
             <div style={{ minWidth: 160 }}>
-              <Select aria-label="Status" placeholder="Any status" selectedKey={status}
-                onSelectionChange={(k) => setStatus(k as string)}>
+              <Select aria-label="Status" placeholder="Any status" value={status}
+                onChange={(k) => setStatus(k == null ? null : String(k))}>
                 <SelectItem id="running">running</SelectItem>
                 <SelectItem id="stopped">stopped</SelectItem>
               </Select>
             </div>
           }
           end={<Button variant="outline" size="sm">Export</Button>}
-          applied={status ? [{ id: 'status', label: `status: ${status}` }] : []}
+          applied={applied}
           onRemoveFilter={() => setStatus(null)}
           onClearAll={() => { setStatus(null); setQuery(''); }}
           resultCount={`${rows.length} of ${ALL.length}`}
@@ -50,14 +68,20 @@ export default function Demo() {
         <EmptyState
           icon={<FeaturedIcon size="lg">⌕</FeaturedIcon>}
           title="No services match"
-          description="Nothing here matches the current search and filters."
+          description="Nothing in this project matches the current search and filters."
           actions={<Button variant="outline" onClick={() => { setStatus(null); setQuery(''); }}>Clear filters</Button>}
         />
       }
       pagination={
-        <PaginationBar page={page} pageCount={Math.max(1, Math.ceil(rows.length / pageSize))}
-          onPageChange={setPage} pageSize={pageSize} onPageSizeChange={setPageSize}
-          totalItems={rows.length} itemNoun="services" />
+        <PaginationBar
+          page={page}
+          pageCount={Math.max(1, Math.ceil(rows.length / pageSize))}
+          onPageChange={setPage}
+          pageSize={pageSize}
+          onPageSizeChange={setPageSize}
+          totalItems={rows.length}
+          itemNoun="services"
+        />
       }
     >
       <DataTable aria-label="Services" selectionMode="multiple">
@@ -78,6 +102,11 @@ export default function Demo() {
           ))}
         </DataTableBody>
       </DataTable>
-    </DataGrid>
+    </DataView>
   );
 }
+
+export const Assembled: Story = { render: () => <Grid /> };
+
+/** The toolbar stays put so the filter that emptied the table can be cleared. */
+export const EmptyKeepsFilters: Story = { render: () => <Grid forceEmpty /> };

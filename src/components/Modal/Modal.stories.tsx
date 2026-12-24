@@ -43,7 +43,7 @@ export const WithForm: Story = {
     >
       <div style={{ display: 'grid', gap: '1.25rem' }}>
         <Field label="Role"><Input defaultValue="designer" /></Field>
-        <Field label="Model" hint="Overrides the team default."><Input placeholder="claude-sonnet-5" /></Field>
+        <Field label="Model" description="Overrides the team default."><Input placeholder="claude-sonnet-5" /></Field>
       </div>
     </Modal>
   ),

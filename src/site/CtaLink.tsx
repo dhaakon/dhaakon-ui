@@ -1,4 +1,4 @@
-import { type AnchorHTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type AnchorHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export interface CtaLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
@@ -8,11 +8,11 @@ export interface CtaLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 }
 
 /** The underlined uppercase call-to-action — "Let's engage and discuss details ↗". */
-export function CtaLink({ children, glyph = '↗', className, ...rest }: CtaLinkProps) {
+export const CtaLink = forwardRef<HTMLAnchorElement, CtaLinkProps>(function CtaLink({ children, glyph = '↗', className, ...rest }, ref) {
   return (
-    <a className={cn('dhk-cta', className)} {...rest}>
+    <a ref={ref} className={cn('dhk-cta', className)} {...rest}>
       {children}
       <span className="dhk-cta__glyph" aria-hidden>{glyph}</span>
     </a>
   );
-}
+});

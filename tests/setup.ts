@@ -12,8 +12,11 @@ if (!globalThis.ResizeObserver) {
     disconnect() {}
   };
 }
-if (!globalThis.PointerEvent) globalThis.PointerEvent = MouseEvent as typeof PointerEvent;
-Object.defineProperty(window, 'matchMedia', {
+// A test file may opt out of jsdom (`// @vitest-environment node`) to exercise server
+// rendering for real; there is no DOM to shim there.
+const hasDom = typeof window !== 'undefined';
+if (hasDom && !globalThis.PointerEvent) globalThis.PointerEvent = MouseEvent as typeof PointerEvent;
+if (hasDom) Object.defineProperty(window, 'matchMedia', {
   writable: true,
   value: vi.fn((query: string) => ({
     matches: false, media: query, onchange: null,
@@ -21,7 +24,9 @@ Object.defineProperty(window, 'matchMedia', {
     dispatchEvent: () => false,
   })),
 });
-Element.prototype.scrollIntoView = vi.fn();
-Element.prototype.hasPointerCapture = () => false;
-Element.prototype.setPointerCapture = vi.fn();
-Element.prototype.releasePointerCapture = vi.fn();
+if (hasDom) {
+  Element.prototype.scrollIntoView = vi.fn();
+  Element.prototype.hasPointerCapture = () => false;
+  Element.prototype.setPointerCapture = vi.fn();
+  Element.prototype.releasePointerCapture = vi.fn();
+}

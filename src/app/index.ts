@@ -34,13 +34,13 @@ export {
 } from './Metrics';
 export { StatList, type StatListProps, type Stat } from './StatList';
 export { ActivityFeed, type ActivityFeedProps, type ActivityItem } from './ActivityFeed';
-export { DataGrid, type DataGridProps } from './DataGrid';
+export { DataView, type DataViewProps } from './DataView';
 export { FilterBar, type FilterBarProps, type AppliedFilter } from './FilterBar';
 export { PaginationBar, type PaginationBarProps } from './PaginationBar';
-export { FileList, type FileListProps, type UploadFile } from './FileList';
+export { FileList, type FileListProps, type FileListLabels, type UploadFile } from './FileList';
 
 /* ---- forms & flows ------------------------------------------------- */
-export { FormSection, SettingRow, type FormSectionProps, type SettingRowProps } from './Form';
+export { FormSection, SettingRow, type FormSectionProps, type SettingRowProps, type SettingRowLabelling } from './Form';
 export {
   VerificationCodeInput,
   type VerificationCodeInputProps,
@@ -49,7 +49,7 @@ export { ProgressSteps, type ProgressStepsProps, type Step } from './ProgressSte
 export { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog';
 
 /* ---- messaging & pages --------------------------------------------- */
-export { NotificationList, type NotificationListProps, type Notification } from './NotificationList';
+export { NotificationList, type NotificationListProps, type NotificationItem } from './NotificationList';
 export { InlineCTA, type InlineCTAProps } from './InlineCTA';
 export { LoginPanel, type LoginPanelProps } from './LoginPanel';
 export { ErrorPage, type ErrorPageProps } from './ErrorPage';

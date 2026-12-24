@@ -1,8 +1,7 @@
-import { type ReactNode } from 'react';
+'use client';
+
+import { forwardRef, useId, type ReactNode } from 'react';
 import {
-  Label,
-  Text,
-  FieldError,
   Checkbox as AriaCheckbox,
   CheckboxGroup as AriaCheckboxGroup,
   type CheckboxProps as AriaCheckboxProps,
@@ -11,10 +10,12 @@ import {
 import { cn } from '../../lib/cn';
 import { hasFieldMessage } from '../../lib/fieldMessage';
 import { CheckIcon, MinusIcon } from '../../lib/icons';
+import { ControlLabel, ControlMessages, invalidFrom, joinIds } from '../Field/ControlParts';
 
 export interface CheckboxProps extends Omit<AriaCheckboxProps, 'children' | 'className'> {
+  /** The label. It alone is the accessible name. */
   children?: ReactNode;
-  /** Secondary line under the label. */
+  /** Secondary line under the label, announced as the checkbox's description. */
   description?: ReactNode;
   className?: string;
 }
@@ -23,25 +24,40 @@ export interface CheckboxProps extends Omit<AriaCheckboxProps, 'children' | 'cla
  * A single checkbox. Supports `isIndeterminate` for parent/child trees.
  * Keyboard, labelling and form integration come from React Aria.
  */
-export function Checkbox({ children, description, className, ...rest }: CheckboxProps) {
+export const Checkbox = forwardRef<HTMLLabelElement, CheckboxProps>(function Checkbox(
+  { children, description, className, ...rest },
+  ref,
+) {
+  const id = useId();
+  const hasDescription = hasFieldMessage(description);
+  // Everything inside a <label> becomes the accessible name. Point the input at
+  // the two lines separately so a description is announced as one, after the
+  // role and state, instead of being run into the name.
+  const split = hasDescription && children != null && !rest['aria-label'] && !rest['aria-labelledby'];
   return (
-    <AriaCheckbox {...rest} className={cn('dhk-checkbox', className)}>
+    <AriaCheckbox
+      {...rest}
+      ref={ref}
+      aria-labelledby={split ? `${id}-label` : rest['aria-labelledby']}
+      aria-describedby={joinIds(rest['aria-describedby'], hasDescription && `${id}-desc`)}
+      className={cn('dhk-checkbox', className)}
+    >
       {({ isIndeterminate }) => (
         <>
           <span className="dhk-checkbox__box" aria-hidden>
             {isIndeterminate ? <MinusIcon /> : <CheckIcon />}
           </span>
-          {(children != null || description != null) && (
+          {(children != null || hasDescription) && (
             <span className="dhk-checkbox__text">
-              {children}
-              {description != null && <span className="dhk-control-desc">{description}</span>}
+              {children != null && <span id={`${id}-label`}>{children}</span>}
+              {hasDescription && <span id={`${id}-desc`} className="dhk-control-desc">{description}</span>}
             </span>
           )}
         </>
       )}
     </AriaCheckbox>
   );
-}
+});
 
 export interface CheckboxGroupProps extends Omit<AriaCheckboxGroupProps, 'children' | 'className'> {
   label?: ReactNode;
@@ -54,28 +70,21 @@ export interface CheckboxGroupProps extends Omit<AriaCheckboxGroupProps, 'childr
 }
 
 /** Groups checkboxes under one label with shared validation. */
-export function CheckboxGroup({
-  label,
-  description,
-  errorMessage,
-  orientation = 'vertical',
-  children,
-  className,
-  ...rest
-}: CheckboxGroupProps) {
-  const hasError = hasFieldMessage(errorMessage);
+export const CheckboxGroup = forwardRef<HTMLDivElement, CheckboxGroupProps>(function CheckboxGroup(
+  { label, description, errorMessage, orientation = 'vertical', children, className, ...rest },
+  ref,
+) {
   return (
     <AriaCheckboxGroup
-      {...rest} isInvalid={rest.isInvalid ?? (hasError ? true : undefined)}
+      {...rest}
+      ref={ref}
+      isInvalid={invalidFrom(rest.isInvalid, errorMessage)}
       data-orientation={orientation}
       className={cn('dhk-control-group', className)}
     >
-      {label != null && <Label className="dhk-control-label">{label}</Label>}
+      {label != null && <ControlLabel isRequired={rest.isRequired}>{label}</ControlLabel>}
       <div className="dhk-control-group__items">{children}</div>
-      {description != null && !hasError && (
-        <Text slot="description" className="dhk-control-desc">{description}</Text>
-      )}
-      <FieldError className="dhk-control-error">{hasError ? errorMessage : undefined}</FieldError>
+      <ControlMessages description={description} errorMessage={errorMessage} />
     </AriaCheckboxGroup>
   );
-}
+});

@@ -1,8 +1,11 @@
-import { type ReactNode } from 'react';
+'use client';
+
+import { forwardRef, type ReactNode } from 'react';
 import {
   GridList as AriaGridList,
   GridListItem as AriaGridListItem,
   Button as AriaButton,
+  type ButtonProps as AriaButtonProps,
   type GridListProps as AriaGridListProps,
   type GridListItemProps as AriaGridListItemProps,
 } from 'react-aria-components';
@@ -10,7 +13,7 @@ import { cn } from '../../lib/cn';
 import { Checkbox } from '../Checkbox/Checkbox';
 
 export interface GridListProps<T extends object> extends Omit<AriaGridListProps<T>, 'className'> {
-  /** Shown when there are no items. */
+  /** Shown when there are no items. Wins over `renderEmptyState`. */
   emptyText?: ReactNode;
   className?: string;
 }
@@ -23,13 +26,13 @@ export interface GridListProps<T extends object> extends Omit<AriaGridListProps<
  * thing with actions, and `DataTable` when the row is a record with columns
  * worth comparing down the page.
  */
-export function GridList<T extends object>({ emptyText, className, ...rest }: GridListProps<T>) {
+export function GridList<T extends object>({ emptyText, renderEmptyState, className, ...rest }: GridListProps<T>) {
   return (
     <AriaGridList
       {...rest}
       className={cn('dhk-gridlist', className)}
       renderEmptyState={
-        emptyText != null ? () => <div className="dhk-gridlist__empty">{emptyText}</div> : undefined
+        emptyText != null ? () => <div className="dhk-gridlist__empty">{emptyText}</div> : renderEmptyState
       }
     />
   );
@@ -43,10 +46,19 @@ export interface GridListItemProps extends Omit<AriaGridListItemProps, 'classNam
 /**
  * One row. Renders its own selection checkbox when the list allows selection —
  * React Aria's `slot="selection"` wires it to the list's state.
+ *
+ * A row whose children are plain text is its own `textValue`; give any other
+ * row a `textValue` so type-to-select and screen readers have a string.
  */
-export function GridListItem({ children, className, ...rest }: GridListItemProps) {
+export function GridListItem({ children, className, textValue, ...rest }: GridListItemProps) {
   return (
-    <AriaGridListItem {...rest} className={cn('dhk-gridlist__item', className)}>
+    <AriaGridListItem
+      {...rest}
+      // The wrapper always passes a render function, so React Aria can no
+      // longer read a string child itself.
+      textValue={textValue ?? (typeof children === 'string' ? children : undefined)}
+      className={cn('dhk-gridlist__item', className)}
+    >
       {({ selectionMode, selectionBehavior }) => (
         <>
           {selectionMode !== 'none' && selectionBehavior === 'toggle' && (
@@ -59,24 +71,26 @@ export function GridListItem({ children, className, ...rest }: GridListItemProps
   );
 }
 
-/** An action button inside a row that will not toggle the row's selection. */
-export function GridListAction({
-  children,
-  onPress,
-  'aria-label': ariaLabel,
-}: {
+export interface GridListActionProps extends Omit<AriaButtonProps, 'className' | 'style' | 'children'> {
   children: ReactNode;
-  onPress?: () => void;
-  'aria-label'?: string;
-}) {
+  className?: string;
+}
+
+/**
+ * A ghost button for a row's own action. Pressing it does not toggle the
+ * row's selection. The first action in a row is pushed to the row's end.
+ */
+export const GridListAction = forwardRef<HTMLButtonElement, GridListActionProps>(function GridListAction(
+  { children, className, ...rest },
+  ref,
+) {
   return (
     <AriaButton
-      aria-label={ariaLabel}
-      onPress={onPress}
-      className="dhk-btn dhk-btn--ghost dhk-btn--sm"
-      style={{ marginInlineStart: 'auto' }}
+      {...rest}
+      ref={ref}
+      className={cn('dhk-btn dhk-btn--ghost dhk-btn--sm dhk-gridlist__action', className)}
     >
       {children}
     </AriaButton>
   );
-}
+});

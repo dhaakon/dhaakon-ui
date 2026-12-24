@@ -71,7 +71,7 @@ export function entryFor(doc: ComponentDoc): string {
 
 /** Where a layer's own documentation lives, when it has a site of its own. */
 export const MOTION_DOCS_URL =
-  (import.meta.env.VITE_MOTION_DOCS_URL as string | undefined) ?? 'http://dhaakon-ubuntu:21764';
+  (import.meta.env.VITE_MOTION_DOCS_URL as string | undefined) || 'http://dhaakon-ubuntu:21764';
 
 export function byLayer(layer: Layer): ComponentDoc[] {
   return COMPONENTS.filter((c) => (c.layer ?? 'core') === layer);
@@ -139,7 +139,7 @@ export const COMPONENTS: ComponentDoc[] = [
     category: 'Shell',
     summary: 'The dhaakon monogram, as a mark or a full lockup.',
     guidance:
-      "Colours come from tokens rather than the source SVG's literals, so the square inverts in dark mode instead of vanishing into the ground; the dot stays accent in both. `variant=\"outline\"` drops the square and inherits `currentColor` for coloured or inverted chrome. `HeaderNav` and `LoginPanel` already use it — you only need this directly for footers, splash screens and print.",
+      "Colours come from tokens rather than the source SVG's literals, so the square inverts in dark mode instead of vanishing into the ground; the dot stays accent in both. `variant=\"outline\"` drops the square and takes the colour of its surroundings, lettering included, for coloured or inverted chrome. `HeaderNav` and `LoginPanel` already use it — you only need this directly for footers, splash screens and print.",
     exports: ['Logo', 'LogoMark'],
     storybook: 'components-logo--lockup',
   },
@@ -355,9 +355,9 @@ export const COMPONENTS: ComponentDoc[] = [
     name: 'Popover',
     slug: 'popover',
     category: 'Containment',
-    summary: 'A non-modal panel anchored to its trigger.',
+    summary: 'A panel anchored to its trigger.',
     guidance:
-      'The page behind stays interactive, so use it for optional detail — filters, previews — rather than work that must be completed. Collision-aware placement, outside-click dismissal and focus return are handled.',
+      'For optional detail — filters, previews — rather than work that must be completed: any press outside dismisses it. While it is open the page behind is inert and does not scroll, so that first press only closes it. Collision-aware placement and focus return are handled.',
     exports: ['Popover'],
     storybook: 'components-popover--filterpanel',
     aria: true,
@@ -421,7 +421,7 @@ export const COMPONENTS: ComponentDoc[] = [
     category: 'Data',
     summary: 'Columns and rows with numeric alignment and an empty slot.',
     guidance:
-      'Mark counts, sizes and dates `numeric` — they right-align and switch to Plex Mono so digits line up. Always give `empty` something useful to say.',
+      'Mark counts, sizes and dates `numeric` — they right-align and switch to Plex Mono so digits line up. Always give `emptyText` something useful to say. A table wider than its place scrolls by itself, and can then be focused and scrolled from the keyboard; give it a `caption` or an `aria-label`, which names that region.',
     exports: ['Table'],
     storybook: 'components-table--basic',
   },
@@ -605,27 +605,27 @@ export const COMPONENTS: ComponentDoc[] = [
     exports: ['ActivityFeed'], storybook: 'composites-feed-steps--activity',
   },
   {
-    name: 'DataGrid', slug: 'data-grid', category: 'Data', layer: 'app',
+    name: 'DataView', slug: 'data-view', category: 'Data', layer: 'app',
     summary: 'Filter bar, table and pagination as one block.',
     guidance: 'When empty it keeps the toolbar on screen and swaps only the table. Hiding the filters along with the rows leaves no way to undo the filter that emptied it — the most common way a list appears broken.',
-    exports: ['DataGrid'], storybook: 'composites-datagrid--assembled',
+    exports: ['DataView'], storybook: 'composites-dataview--assembled',
   },
   {
     name: 'FilterBar', slug: 'filter-bar', category: 'Data', layer: 'app',
     summary: 'Search, filter controls, and chips for what is applied.',
     guidance: 'Always show the applied filters. A table silently filtered to nothing reads as a bug.',
-    exports: ['FilterBar'], storybook: 'composites-datagrid--assembled',
+    exports: ['FilterBar'], storybook: 'composites-dataview--assembled',
   },
   {
     name: 'PaginationBar', slug: 'pagination-bar', category: 'Data', layer: 'app',
     summary: 'Page size, result range and page navigation on one row.',
     guidance: 'Changing the page size resets to page 1 — staying on page 9 after quadrupling rows per page lands the reader somewhere they did not ask to be.',
-    exports: ['PaginationBar'], storybook: 'composites-datagrid--assembled',
+    exports: ['PaginationBar'], storybook: 'composites-dataview--assembled',
   },
   {
     name: 'FileList', slug: 'file-list', category: 'Data', layer: 'app',
     summary: 'Selected files with progress and a remove control.',
-    guidance: 'The companion to `DropZone`: the zone accepts files, this reports what happened to them. Failures stay in the list with their reason rather than vanishing.',
+    guidance: 'The companion to `DropZone`: the zone accepts files, this reports what happened to them. Failures stay in the list with their reason rather than vanishing. `labels` translates the row wording.',
     exports: ['FileList'], storybook: 'composites-pages--files',
   },
   {
@@ -811,4 +811,4 @@ export function findComponent(slug: string): ComponentDoc | undefined {
 }
 
 export const STORYBOOK_URL =
-  (import.meta.env.VITE_STORYBOOK_URL as string | undefined) ?? 'http://dhaakon-ubuntu:21762';
+  (import.meta.env.VITE_STORYBOOK_URL as string | undefined) || 'http://dhaakon-ubuntu:21762';

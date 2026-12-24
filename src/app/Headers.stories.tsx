@@ -39,7 +39,7 @@ export const WithTabs: Story = {
         flush
         actions={<Button variant="outline">Logs</Button>}
         tabs={
-          <TabList label="Service sections">
+          <TabList aria-label="Service sections">
             <Tab value="overview">Overview</Tab>
             <Tab value="env">Environment</Tab>
             <Tab value="volumes">Volumes</Tab>

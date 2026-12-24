@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
+import { renderBeforeReset } from '../../../tests/formReset';
 import { MultiSelect } from './MultiSelect';
 
 const options = [
@@ -59,7 +60,9 @@ describe('MultiSelect', () => {
 
   it('supports keyboard selection and native form reset', async () => {
     const user = userEvent.setup();
-    render(<form aria-label="Deployment"><MultiSelect label="Services" options={options} defaultValue={['worker']} /><button type="reset">Reset form</button></form>);
+    render(<form aria-label="Deployment"><MultiSelect label="Services" name="services" options={options} defaultValue={['worker']} /><button type="reset">Reset form</button></form>);
+    const form = screen.getByRole<HTMLFormElement>('form');
+    renderBeforeReset(form);
     const trigger = screen.getByRole('button', { name: /Services/ });
     await user.tab();
     expect(trigger).toHaveFocus();
@@ -73,6 +76,54 @@ describe('MultiSelect', () => {
     await user.click(screen.getByRole('button', { name: 'Reset form' }));
     expect(trigger).toHaveTextContent('Render worker');
     expect(trigger).not.toHaveTextContent('Café cache');
+    // What it shows is also what it submits.
+    expect(new FormData(form).getAll('services')).toEqual(['worker']);
+  });
+
+  it('goes back to its first value on reset when controlled, as every other control does', async () => {
+    const user = userEvent.setup();
+    function Form() {
+      const [value, setValue] = useState(['worker']);
+      return <form aria-label="Deployment"><MultiSelect label="Services" name="services" options={options} value={value} onChange={setValue} /><button type="reset">Reset form</button></form>;
+    }
+    render(<Form />);
+    const form = screen.getByRole<HTMLFormElement>('form');
+    renderBeforeReset(form);
+    await user.click(screen.getByRole('button', { name: /Services/ }));
+    await user.click(screen.getByRole('option', { name: 'Café cache' }));
+    await user.keyboard('{Escape}');
+    expect(new FormData(form).getAll('services')).toEqual(['cache', 'worker']);
+    await user.click(screen.getByRole('button', { name: 'Reset form' }));
+    expect(screen.getByRole('button', { name: /Services/ })).toHaveTextContent('Render worker');
+    expect(new FormData(form).getAll('services')).toEqual(['worker']);
+  });
+
+  it('marks the trigger invalid for styling, shows the required mark and forwards its ref', async () => {
+    const ref = createRef<HTMLDivElement>();
+    const { rerender } = render(<MultiSelect ref={ref} label="Services" isRequired options={options} errorMessage="Choose at least two." />);
+    expect(ref.current).toHaveClass('dhk-multiselect');
+    expect(ref.current!.querySelector('.dhk-label__req')).toHaveTextContent('*');
+    const trigger = screen.getByRole('button', { name: /Services/ });
+    // The red border is keyed off the trigger's own data-invalid.
+    expect(trigger).toHaveAttribute('data-invalid', 'true');
+    rerender(<MultiSelect label="Services" options={options} />);
+    expect(trigger).not.toHaveAttribute('data-invalid');
+  });
+
+  it('keeps keyboard focus distinguishable on an already selected option', async () => {
+    const user = userEvent.setup();
+    render(<MultiSelect label="Services" options={options} defaultValue={['cache', 'worker']} />);
+    await user.tab();
+    await user.keyboard('{Enter}');
+    await screen.findByRole('listbox');
+    await user.keyboard('{ArrowDown}');
+    // Selected options are all filled the same; data-focus-visible is the hook
+    // the stylesheet rings, so exactly one option must carry it — a selected one.
+    const active = screen.getAllByRole('option').filter((option) => option.hasAttribute('data-focus-visible'));
+    expect(active).toHaveLength(1);
+    expect(active[0]).toHaveAttribute('data-selected', 'true');
+    expect(active[0]).toHaveAttribute('data-focused', 'true');
+    expect(screen.getByRole('searchbox')).toHaveAttribute('aria-activedescendant', active[0].id);
   });
 
   it('announces native required validation on the visible trigger and clears it on form reset', async () => {

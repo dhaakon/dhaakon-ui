@@ -24,6 +24,17 @@ export const Range: Story = {
   ),
 };
 
+/** `visibleDuration` lays several months side by side; paging moves by the same amount. */
+export const TwoMonths: Story = {
+  render: () => (
+    <RangeCalendar
+      aria-label="Maintenance window"
+      visibleDuration={{ months: 2 }}
+      defaultValue={{ start: parseDate('2026-09-24'), end: parseDate('2026-10-06') }}
+    />
+  ),
+};
+
 export const WeekendsUnavailable: Story = {
   render: () => (
     <Calendar

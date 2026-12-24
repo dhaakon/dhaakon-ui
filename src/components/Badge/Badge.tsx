@@ -1,4 +1,4 @@
-import { type HTMLAttributes } from 'react';
+import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../../lib/cn';
 
 export type BadgeTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
@@ -11,9 +11,13 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
   dot?: boolean;
 }
 
-export function Badge({ tone = 'neutral', solid, dot, className, children, ...rest }: BadgeProps) {
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(
+  { tone = 'neutral', solid, dot, className, children, ...rest },
+  ref,
+) {
   return (
     <span
+      ref={ref}
       className={cn('dhk-badge', tone !== 'neutral' && `dhk-badge--${tone}`, solid && 'dhk-badge--solid', className)}
       {...rest}
     >
@@ -21,4 +25,4 @@ export function Badge({ tone = 'neutral', solid, dot, className, children, ...re
       {children}
     </span>
   );
-}
+});

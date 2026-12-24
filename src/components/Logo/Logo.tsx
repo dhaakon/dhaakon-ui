@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type SVGProps } from 'react';
+import { forwardRef, type HTMLAttributes, type Ref, type SVGProps } from 'react';
 import { cn } from '../../lib/cn';
 
 export type LogoVariant = 'solid' | 'outline';
@@ -27,17 +27,14 @@ export interface LogoMarkProps extends Omit<SVGProps<SVGSVGElement>, 'children'>
  * square inverts in dark mode instead of disappearing into the ground. The
  * dot stays accent in both.
  */
-export function LogoMark({
-  size = 24,
-  variant = 'solid',
-  hideDot,
-  title,
-  className,
-  ...rest
-}: LogoMarkProps) {
+export const LogoMark = forwardRef<SVGSVGElement, LogoMarkProps>(function LogoMark(
+  { size = 24, variant = 'solid', hideDot, title, className, ...rest },
+  ref,
+) {
   const solid = variant === 'solid';
   return (
     <svg
+      ref={ref}
       width={size}
       height={size}
       viewBox="0 0 64 64"
@@ -63,7 +60,7 @@ export function LogoMark({
       {!hideDot && <circle cx="50" cy="14" r="5" fill="var(--dhk-accent)" />}
     </svg>
   );
-}
+});
 
 export interface LogoProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
   /** Mark height in px. The wordmark scales with it. */
@@ -84,31 +81,24 @@ export interface LogoProps extends Omit<HTMLAttributes<HTMLElement>, 'title'> {
  * One accessible name for the pair: the mark is decorative and the wordmark
  * carries the text, so it is announced once as "Dhaakon".
  */
-export function Logo({
-  size = 22,
-  variant = 'solid',
-  markOnly,
-  hideDot,
-  wordmark = 'Dhaakon',
-  href,
-  className,
-  ...rest
-}: LogoProps) {
+export const Logo = forwardRef<HTMLElement, LogoProps>(function Logo(
+  { size = 22, variant = 'solid', markOnly, hideDot, wordmark = 'Dhaakon', href, className, ...rest },
+  ref,
+) {
   const inner = (
     <>
-      <LogoMark size={size} variant={variant} hideDot={hideDot} />
+      {/* With the wordmark present the text names the lockup and the mark is
+          decorative. Mark-only, the mark is the name: an image role can carry
+          one, the wrapping span cannot. */}
+      <LogoMark size={size} variant={variant} hideDot={hideDot} title={markOnly ? wordmark : undefined} />
       {!markOnly && <span className="dhk-logo__word">{wordmark}</span>}
     </>
   );
-  const shared = {
-    className: cn('dhk-logo', className),
-    // With the wordmark present the text names it; mark-only needs a label.
-    'aria-label': markOnly ? wordmark : undefined,
-  };
+  const shared = { className: cn('dhk-logo', variant === 'outline' && 'dhk-logo--outline', className) };
 
   return href != null ? (
-    <a href={href} {...shared} {...(rest as HTMLAttributes<HTMLAnchorElement>)}>{inner}</a>
+    <a ref={ref as Ref<HTMLAnchorElement>} href={href} {...shared} {...(rest as HTMLAttributes<HTMLAnchorElement>)}>{inner}</a>
   ) : (
-    <span {...shared} {...(rest as HTMLAttributes<HTMLSpanElement>)}>{inner}</span>
+    <span ref={ref as Ref<HTMLSpanElement>} {...shared} {...(rest as HTMLAttributes<HTMLSpanElement>)}>{inner}</span>
   );
-}
+});

@@ -1,3 +1,5 @@
+'use client';
+
 import { type ReactNode } from 'react';
 import { Label, Meter as AriaMeter, type MeterProps as AriaMeterProps } from 'react-aria-components';
 import { cn } from '../../lib/cn';
@@ -5,8 +7,9 @@ import { cn } from '../../lib/cn';
 export interface MeterProps extends Omit<AriaMeterProps, 'children' | 'className'> {
   label?: ReactNode;
   showValue?: boolean;
-  /** Fraction above which the fill turns warning, then critical. */
+  /** Fraction of the range (0–1) from which the fill turns warning. Default 0.75. */
   warnAt?: number;
+  /** Fraction of the range (0–1) from which the fill turns critical. Default 0.9. */
   criticalAt?: number;
   className?: string;
 }
@@ -32,33 +35,31 @@ export function Meter({
       {...rest}
       className={cn('dhk-meter', className)}
       render={(meterProps, values) => {
-        // Normalize RAC's legacy progressbar fallback to the standard meter role.
-        const props = { ...meterProps, role: 'meter' };
+        const f = values.percentage / 100;
+        const props = {
+          ...meterProps,
+          // Normalize RAC's legacy progressbar fallback to the standard meter role.
+          role: 'meter',
+          // On the root, where the stylesheet (`.dhk-meter[data-level=…]`) and
+          // a consumer's own selectors look for it.
+          'data-level': f >= criticalAt ? 'critical' : f >= warnAt ? 'warning' : 'ok',
+        };
         return rest.render ? rest.render(props, values) : <div {...props} />;
       }}
     >
-      {({ percentage, valueText }) => {
-        const f = percentage / 100;
-        return (
-          <>
-            {(label != null || showValue) && (
-              <div className="dhk-meter__head">
-                {label != null && <Label className="dhk-meter__label">{label}</Label>}
-                {showValue && <span className="dhk-meter__value">{valueText}</span>}
-              </div>
-            )}
-            <div
-              className="dhk-meter__track"
-              data-level={f >= criticalAt ? 'critical' : f >= warnAt ? 'warning' : 'ok'}
-              // The level drives the fill colour, so it sits on the element
-              // whose child is painted.
-              style={{ ['--_f' as string]: String(f) }}
-            >
-              <div className="dhk-meter__fill" style={{ width: `${percentage}%` }} />
+      {({ percentage, valueText }) => (
+        <>
+          {(label != null || showValue) && (
+            <div className="dhk-meter__head">
+              {label != null && <Label className="dhk-meter__label">{label}</Label>}
+              {showValue && <span className="dhk-meter__value">{valueText}</span>}
             </div>
-          </>
-        );
-      }}
+          )}
+          <div className="dhk-meter__track">
+            <div className="dhk-meter__fill" style={{ width: `${percentage}%` }} />
+          </div>
+        </>
+      )}
     </AriaMeter>
   );
 }

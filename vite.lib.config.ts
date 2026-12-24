@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
@@ -11,6 +12,9 @@ const EXTERNAL = [
   'react/jsx-runtime',
 ];
 
+const src = resolve(__dirname, 'src');
+const isClientModule = (id: string) => id.startsWith(src) && /^\s*['"]use client['"]/.test(readFileSync(id, 'utf8'));
+
 // Library build. Storybook has its own Vite pipeline and ignores this file.
 export default defineConfig({
   plugins: [
@@ -18,15 +22,15 @@ export default defineConfig({
     dts({ include: ['src'], exclude: ['src/**/*.stories.*', 'src/**/*.test.*', 'src/stories/**'], rollupTypes: true }),
   ],
   resolve: {
-    alias: { '@': resolve(__dirname, 'src') },
+    alias: { '@': src },
   },
   build: {
     lib: {
       entry: {
-        index: resolve(__dirname, 'src/index.ts'),
-        tokens: resolve(__dirname, 'src/tokens.ts'),
-        site: resolve(__dirname, 'src/site/index.ts'),
-        app: resolve(__dirname, 'src/app/index.ts'),
+        index: resolve(src, 'index.ts'),
+        tokens: resolve(src, 'tokens.ts'),
+        site: resolve(src, 'site/index.ts'),
+        app: resolve(src, 'app/index.ts'),
       },
       formats: ['es'],
     },
@@ -35,9 +39,20 @@ export default defineConfig({
       // dedupe one copy — bundling React Aria here would double it in any app
       // that also uses it directly.
       external: (id) => EXTERNAL.some((p) => id === p || id.startsWith(`${p}/`)),
-      output: { preserveModules: false },
+      output: {
+        // One file per module, so an app that imports `Badge` loads `Badge`.
+        // As one bundle, `clsx` and React Aria calls at its top level kept a
+        // bundler from dropping the other ninety components.
+        preserveModules: true,
+        preserveModulesRoot: src,
+        // Rollup drops module directives. A module that is client code in the
+        // source has to say so in the package, or a server component that
+        // imports anything from the kit runs all of it on the server.
+        banner: (chunk) => (chunk.moduleIds.some(isClientModule) ? "'use client';" : ''),
+      },
     },
-    sourcemap: true,
+    // Maps are not published, and their sources are not in the package.
+    sourcemap: false,
     minify: false,
     emptyOutDir: true,
   },

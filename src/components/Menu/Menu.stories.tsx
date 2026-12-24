@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { Menu, MenuItem, MenuGroup, MenuSeparator } from './Menu';
+import { Menu, MenuItem, MenuGroup, MenuSeparator, SubMenu } from './Menu';
 import { Button } from '../Button/Button';
 import { MoreIcon, SearchIcon, XIcon } from '../../lib/icons';
 
@@ -56,3 +56,28 @@ export const DisabledItems: Story = {
     </Menu>
   ),
 };
+
+/** With `selectionMode`, items are checkable and draw their own check. */
+export const Selectable: Story = {
+  render: () => (
+    <Menu trigger={<Button variant="outline">View</Button>} selectionMode="multiple" defaultSelectedKeys={['wrap']}>
+      <MenuItem id="wrap">Word wrap</MenuItem>
+      <MenuItem id="minimap">Minimap</MenuItem>
+      <MenuItem id="numbers">Line numbers</MenuItem>
+    </Menu>
+  ),
+};
+
+/** A `SubMenu` trigger is marked with a chevron. */
+export const Nested: Story = {
+  render: () => (
+    <Menu trigger={<Button variant="outline">Actions</Button>}>
+      <MenuItem id="rename">Rename</MenuItem>
+      <SubMenu trigger={<MenuItem id="move">Move to…</MenuItem>}>
+        <MenuItem id="archive">Archive</MenuItem>
+        <MenuItem id="trash" danger>Trash</MenuItem>
+      </SubMenu>
+    </Menu>
+  ),
+};
+

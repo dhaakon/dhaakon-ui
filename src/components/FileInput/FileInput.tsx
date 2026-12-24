@@ -1,4 +1,6 @@
-import { type ReactNode } from 'react';
+'use client';
+
+import { forwardRef, type ReactNode } from 'react';
 import {
   FileTrigger as AriaFileTrigger,
   DropZone as AriaDropZone,
@@ -7,6 +9,7 @@ import {
   type DropZoneProps as AriaDropZoneProps,
 } from 'react-aria-components';
 import { cn } from '../../lib/cn';
+import { hasFieldMessage } from '../../lib/fieldMessage';
 
 export type { FileTriggerProps };
 
@@ -26,10 +29,10 @@ export function FileTrigger(props: FileTriggerProps) {
 }
 
 export interface DropZoneProps extends Omit<AriaDropZoneProps, 'children' | 'className'> {
-  /** Headline inside the zone. */
+  /** Headline inside the zone; it also names the zone for assistive technology. */
   label?: ReactNode;
   /** Small print — accepted types, size limit. */
-  hint?: ReactNode;
+  description?: ReactNode;
   /** Usually a `<FileTrigger>` wrapping a button, so there is a keyboard route in. */
   children?: ReactNode;
   className?: string;
@@ -42,12 +45,16 @@ export interface DropZoneProps extends Omit<AriaDropZoneProps, 'children' | 'cla
  * as `children` — React Aria makes the zone itself focusable and pasteable,
  * but the visible button is what most people will reach for.
  */
-export function DropZone({ label, hint, children, className, ...rest }: DropZoneProps) {
+export const DropZone = forwardRef<HTMLDivElement, DropZoneProps>(function DropZone(
+  { label, description, children, className, ...rest },
+  ref,
+) {
+  const help = description;
   return (
-    <AriaDropZone {...rest} className={cn('dhk-dropzone', className)}>
+    <AriaDropZone {...rest} ref={ref} className={cn('dhk-dropzone', className)}>
       {label != null && <Text slot="label">{label}</Text>}
       {children}
-      {hint != null && <span className="dhk-dropzone__hint">{hint}</span>}
+      {hasFieldMessage(help) && <span className="dhk-dropzone__hint">{help}</span>}
     </AriaDropZone>
   );
-}
+});

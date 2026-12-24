@@ -116,6 +116,11 @@
 }
 .dhk-displayheading__anno {
   position: absolute;
+  inset-inline-start: var(--_x, 0%);
+  top: var(--_y, 0%);
+  /* A note placed near the end of a narrow heading is cut short, not pushed off the page. */
+  max-inline-size: calc(100% - var(--_x, 0%));
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
@@ -145,21 +150,22 @@
 .dhk-numitem__head {
   width: 100%;
   display: grid;
-  grid-template-columns: 2.5rem 1fr auto;
+  grid-template-columns: 2.5rem minmax(0, 1fr) auto;
   gap: var(--dhk-space-4);
   align-items: baseline;
   padding: var(--dhk-space-4) 0;
   background: none;
   border: none;
-  text-align: left;
-  cursor: pointer;
+  text-align: start;
   color: var(--dhk-text);
   font: inherit;
 }
-.dhk-numitem__head[aria-expanded] {
+/* Only the collapsible head is a button; a static one must not look like it responds. */
+button.dhk-numitem__head {
+  cursor: pointer;
   transition: color var(--dhk-duration) var(--dhk-ease);
 }
-.dhk-numitem__head:hover {
+button.dhk-numitem__head:hover {
   color: var(--dhk-accent-text);
 }
 .dhk-numitem__index {
@@ -187,7 +193,8 @@
   font-size: var(--dhk-text-sm);
 }
 .dhk-numitem__body {
-  padding: 0 0 var(--dhk-space-5) calc(2.5rem + var(--dhk-space-4));
+  padding-block: 0 var(--dhk-space-5);
+  padding-inline: calc(2.5rem + var(--dhk-space-4)) 0;
   max-width: 40rem;
   color: var(--dhk-text-muted);
   line-height: 1.6;
@@ -205,23 +212,48 @@
 
 /* ---- Logo marquee --------------------------------------------- */
 .dhk-marquee {
-  overflow: hidden;
+  position: relative;
   border-block: 1px solid var(--dhk-border);
   padding: var(--dhk-space-4) 0;
+}
+.dhk-marquee__viewport {
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
   mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
+/*
+ * The track holds `--_copies` identical groups and shifts by exactly one of
+ * them per loop. Each group carries its own trailing gap, so the loop point is
+ * seamless, and there are always enough groups to keep the viewport full.
+ */
 .dhk-marquee__track {
   display: flex;
-  gap: var(--dhk-space-8);
   width: max-content;
   animation: dhk-marquee var(--dhk-marquee-duration, 40s) linear infinite;
 }
-.dhk-marquee:hover .dhk-marquee__track {
+.dhk-marquee__track:dir(rtl) {
+  animation-name: dhk-marquee-rtl;
+}
+.dhk-marquee:hover .dhk-marquee__track,
+.dhk-marquee[data-paused] .dhk-marquee__track {
   animation-play-state: paused;
 }
 @keyframes dhk-marquee {
-  to { transform: translateX(-50%); }
+  to { transform: translateX(calc(-100% / var(--_copies, 2))); }
+}
+@keyframes dhk-marquee-rtl {
+  to { transform: translateX(calc(100% / var(--_copies, 2))); }
+}
+.dhk-marquee__group {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--dhk-space-8);
+  padding-inline-end: var(--dhk-space-8);
+  margin: 0;
+  list-style: none;
+}
+ul.dhk-marquee__group {
+  padding-inline-start: 0;
 }
 .dhk-marquee__item {
   display: inline-flex;
@@ -235,6 +267,62 @@
   white-space: nowrap;
 }
 .dhk-marquee__item .dhk-marker { color: var(--dhk-text-subtle); }
+/* Keyboard pause. Out of sight until it is the tab stop, like a skip link. */
+.dhk-marquee__toggle {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: var(--dhk-space-2);
+  z-index: 1;
+  transform: translateY(-50%);
+  padding: var(--dhk-space-1) var(--dhk-space-3);
+  border: 1px solid var(--dhk-text);
+  background: var(--dhk-bg);
+  color: var(--dhk-text);
+  font-family: var(--dhk-font-condensed);
+  font-weight: var(--dhk-weight-semibold);
+  font-size: var(--dhk-text-2xs);
+  letter-spacing: var(--dhk-tracking-label);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.dhk-marquee__toggle:not(:focus-visible) {
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dhk-marquee__toggle[aria-pressed='true'] {
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
+}
+/*
+ * Reduced motion: nothing scrolls, so nothing may stay hidden past the edge.
+ * The repeats go, and the one real list wraps.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .dhk-marquee__viewport {
+    overflow: visible;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .dhk-marquee__track {
+    width: auto;
+    animation: none;
+  }
+  .dhk-marquee__group {
+    flex-shrink: 1;
+    flex-wrap: wrap;
+    row-gap: var(--dhk-space-3);
+    padding-inline-end: 0;
+  }
+  .dhk-marquee__group[aria-hidden='true'],
+  .dhk-marquee__toggle {
+    display: none;
+  }
+}
 
 /* ---- Program card ------------------------------------------- */
 .dhk-programcard {
@@ -257,6 +345,7 @@
 }
 .dhk-programcard__count { color: var(--dhk-accent-text); }
 .dhk-programcard__name {
+  margin: 0;
   font-size: var(--dhk-text-xl);
   font-weight: var(--dhk-weight-light);
   letter-spacing: var(--dhk-tracking-tight);
@@ -311,6 +400,7 @@
   border-top: 1px solid var(--dhk-border-strong);
 }
 .dhk-offercard__title {
+  margin: 0;
   font-size: var(--dhk-text-xl);
   font-weight: var(--dhk-weight-light);
   letter-spacing: var(--dhk-tracking-tight);
@@ -350,8 +440,9 @@
 
 /* ---- Field note ---------------------------------------- */
 .dhk-fieldnote {
-  border-left: 2px solid var(--dhk-accent);
-  padding: var(--dhk-space-2) 0 var(--dhk-space-2) var(--dhk-space-4);
+  border-inline-start: 2px solid var(--dhk-accent);
+  padding-block: var(--dhk-space-2);
+  padding-inline: var(--dhk-space-4) 0;
   max-width: 34rem;
 }
 .dhk-fieldnote__label {
@@ -402,20 +493,44 @@
   font-family: var(--dhk-font-condensed);
   font-weight: var(--dhk-weight-semibold);
   font-size: var(--dhk-text-xs);
+  line-height: normal;
   letter-spacing: var(--dhk-tracking-label);
   text-transform: uppercase;
   color: var(--dhk-text-muted);
   transition: background-color var(--dhk-duration) var(--dhk-ease), color var(--dhk-duration) var(--dhk-ease);
 }
 .dhk-segmented__item + .dhk-segmented__item {
-  border-left: 1px solid var(--dhk-border);
+  border-inline-start: 1px solid var(--dhk-border);
 }
 .dhk-segmented__item:hover {
   color: var(--dhk-text);
 }
-.dhk-segmented__item[aria-selected='true'] {
-  background: var(--dhk-ink);
-  color: var(--dhk-paper);
+/* Semantic tokens, not raw ink and paper: the fill has to invert with the theme. */
+.dhk-segmented__item[aria-checked='true'] {
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
+}
+.dhk-segmented__item:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dhk-segmented__item:focus-visible {
+  /* Inside the frame, so the ring is not clipped by the neighbouring segment. */
+  outline-offset: -3px;
+}
+.dhk-segmented__item[aria-checked='true']:focus-visible {
+  box-shadow: inset 0 0 0 4px var(--dhk-bg);
+}
+@media (forced-colors: active) {
+  .dhk-segmented__item[aria-checked='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .dhk-segmented__item[aria-checked='true']:focus-visible {
+    outline-color: HighlightText;
+    box-shadow: none;
+  }
 }
 .dhk-segmented__item-index {
   font-family: var(--dhk-font-mono);
@@ -435,19 +550,24 @@
   text-transform: uppercase;
   color: var(--dhk-accent-text);
 }
+/* Hairlines come from each cell's outline, so the unused cells of a short last row stay empty. */
 .dhk-capindex__grid {
   display: grid;
   gap: 1px;
-  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
-  background: var(--dhk-border);
-  border: 1px solid var(--dhk-border);
+  padding: 1px;
+  grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
 }
 .dhk-capindex__cell {
   display: flex;
   gap: var(--dhk-space-3);
+  min-width: 0;
   padding: var(--dhk-space-4);
   background: var(--dhk-surface);
+  outline: 1px solid var(--dhk-border);
+  /* Opaque, so two outlines sharing a gap do not add up to a darker rule. */
+  outline-color: color-mix(in srgb, var(--dhk-text) 20%, var(--dhk-surface));
   font-size: var(--dhk-text-sm);
+  overflow-wrap: anywhere;
 }
 .dhk-capindex__cell-index {
   font-family: var(--dhk-font-mono);
@@ -469,6 +589,7 @@
   color: var(--dhk-accent-text);
 }
 .dhk-processstep__title {
+  margin: 0;
   font-size: var(--dhk-text-lg);
   font-weight: var(--dhk-weight-light);
   letter-spacing: var(--dhk-tracking-tight);

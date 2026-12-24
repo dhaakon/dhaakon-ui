@@ -1,13 +1,14 @@
 # Docs site. Context is the repo root: the site imports the kit from ../src,
 # so it always documents the working tree rather than a published tarball.
-FROM node:24-alpine AS build
+# Base images are pinned to a minor line: patch releases arrive on rebuild, a new minor is a deliberate edit.
+FROM node:24.20-alpine AS build
 WORKDIR /repo
 
 # Kit deps first — the docs build resolves @dhaakon/ui through a source alias.
 COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 
-COPY docs/package.json docs/package-lock.json docs/.npmrc ./docs/
+COPY docs/package.json docs/package-lock.json ./docs/
 RUN cd docs && npm ci --ignore-scripts
 
 COPY src ./src
@@ -17,6 +18,8 @@ ARG UI_BUILD_REVISION=working-tree
 ENV UI_BUILD_REVISION=$UI_BUILD_REVISION
 ARG VITE_STORYBOOK_URL
 ENV VITE_STORYBOOK_URL=$VITE_STORYBOOK_URL
+ARG VITE_MOTION_DOCS_URL
+ENV VITE_MOTION_DOCS_URL=$VITE_MOTION_DOCS_URL
 RUN cd docs && npm run build
 
 FROM nginx:1.27-alpine AS serve

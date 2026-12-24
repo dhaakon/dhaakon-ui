@@ -15,11 +15,11 @@ export const Basic: Story = {
   render: () => (
     <div style={{ width: 'min(560px, 90vw)' }}>
     <Tabs defaultValue="instance">
-      <TabList label="Console sections">
+      <TabList aria-label="Console sections">
         <Tab value="instance">Instance</Tab>
         <Tab value="volumes">Volumes</Tab>
         <Tab value="network">Network</Tab>
-        <Tab value="billing" disabled>Billing</Tab>
+        <Tab value="billing" isDisabled>Billing</Tab>
       </TabList>
       <TabPanel value="instance">
         <p style={{ color: 'var(--dhk-text-muted)' }}>8 vCPU · 30 GiB · nuc8i7hvk.metal</p>

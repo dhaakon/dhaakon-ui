@@ -12,7 +12,7 @@ export {
   type SectionIntroProps,
 } from './Section';
 export { DisplayHeading, type DisplayHeadingProps, type HeadingAnnotation } from './DisplayHeading';
-export { NumberedList, NumberedItem, type NumberedItemProps } from './NumberedList';
+export { NumberedList, NumberedItem, type NumberedListProps, type NumberedItemProps } from './NumberedList';
 export { LogoMarquee, type LogoMarqueeProps } from './LogoMarquee';
 export { ProgramCard, type ProgramCardProps } from './ProgramCard';
 export { OfferCard, type OfferCardProps } from './OfferCard';

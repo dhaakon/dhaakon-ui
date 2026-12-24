@@ -1,3 +1,5 @@
+'use client';
+
 import { useId, type ReactElement, type ReactNode } from 'react';
 import {
   Button,
@@ -9,16 +11,21 @@ import {
   type ModalOverlayProps,
 } from 'react-aria-components';
 import { cn } from '../../lib/cn';
+import { useTrailRef } from '../../lib/focusTrail';
 import { XIcon } from '../../lib/icons';
 
 export interface DrawerProps extends Omit<ModalOverlayProps, 'children' | 'className'> {
-  title: string;
+  /** Visible heading; it names the dialog. */
+  title: ReactNode;
   description?: ReactNode;
   children: ReactNode;
   /** Use the kit Button or React Aria Button. For a plain native button, control open state instead. */
   trigger?: ReactElement;
   placement?: 'start' | 'end';
+  /** Receives a `close` function, so footer buttons can dismiss the drawer. */
   footer?: ReactNode | ((close: () => void) => ReactNode);
+  /** Accessible name of the close button. Default "Close". */
+  closeLabel?: string;
   className?: string;
 }
 
@@ -30,6 +37,7 @@ export function Drawer({
   trigger,
   placement = 'end',
   footer,
+  closeLabel = 'Close',
   className,
   isOpen,
   defaultOpen,
@@ -38,6 +46,7 @@ export function Drawer({
   ...rest
 }: DrawerProps) {
   const descriptionId = useId();
+  const trailRef = useTrailRef(isOpen ?? false);
   const state = { isOpen, defaultOpen, onOpenChange };
   const overlay = (
     <ModalOverlay
@@ -48,7 +57,7 @@ export function Drawer({
       data-placement={placement}
     >
       <Modal className={cn('dhk-drawer', className)} data-placement={placement}>
-        <Dialog className="dhk-drawer__dialog" aria-describedby={description != null ? descriptionId : undefined}>
+        <Dialog ref={trailRef} className="dhk-drawer__dialog" aria-describedby={description != null ? descriptionId : undefined}>
           {({ close }) => (
             <>
               <header className="dhk-drawer__header">
@@ -56,7 +65,7 @@ export function Drawer({
                   <Heading slot="title" className="dhk-drawer__title">{title}</Heading>
                   {description != null && <p id={descriptionId} className="dhk-drawer__description">{description}</p>}
                 </div>
-                <Button className="dhk-btn dhk-btn--ghost dhk-drawer__close" aria-label={`Close ${title}`} onPress={close}>
+                <Button className="dhk-btn dhk-btn--ghost dhk-drawer__close" aria-label={closeLabel} onPress={close}>
                   <XIcon />
                 </Button>
               </header>

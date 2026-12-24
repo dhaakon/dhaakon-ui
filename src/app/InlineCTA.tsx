@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export interface InlineCTAProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -8,6 +8,8 @@ export interface InlineCTAProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
   icon?: ReactNode;
   actions?: ReactNode;
   variant?: 'default' | 'accent' | 'ink';
+  /** Level of the title heading. Default 3. */
+  headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 /**
@@ -18,26 +20,30 @@ export interface InlineCTAProps extends Omit<HTMLAttributes<HTMLDivElement>, 'ti
  * for something unrelated to it. Keep at most one per page, or they stop
  * being read at all.
  */
-export function InlineCTA({
+export const InlineCTA = forwardRef<HTMLDivElement, InlineCTAProps>(function InlineCTA({
   title,
   description,
   icon,
   actions,
   variant = 'default',
+  headingLevel = 3,
   className,
   ...rest
-}: InlineCTAProps) {
+}, ref) {
+  const Heading = `h${headingLevel}` as 'h3';
   return (
     <div
-      className={cn('dhk-inlinecta', variant !== 'default' && `dhk-inlinecta--${variant}`, className)}
+      ref={ref}
+      // `dhk-dark` makes the ink block a nested dark theme scope for whatever is placed in it.
+      className={cn('dhk-inlinecta', variant !== 'default' && `dhk-inlinecta--${variant}`, variant === 'ink' && 'dhk-dark', className)}
       {...rest}
     >
       {icon}
       <div className="dhk-inlinecta__text">
-        <div className="dhk-inlinecta__title">{title}</div>
+        <Heading className="dhk-inlinecta__title">{title}</Heading>
         {description != null && <p className="dhk-inlinecta__desc">{description}</p>}
       </div>
       {actions != null && <div className="dhk-inlinecta__actions">{actions}</div>}
     </div>
   );
-}
+});

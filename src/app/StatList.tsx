@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../lib/cn';
 
 export interface Stat {
@@ -7,7 +7,7 @@ export interface Stat {
 }
 
 export interface StatListProps extends HTMLAttributes<HTMLDListElement> {
-  stats: Stat[];
+  stats: readonly Stat[];
   /** Wrap in a hairline box with inner padding. */
   boxed?: boolean;
 }
@@ -19,9 +19,9 @@ export interface StatListProps extends HTMLAttributes<HTMLDListElement> {
  * read out of order by a screen reader. Two columns collapse to stacked pairs
  * under 560px.
  */
-export function StatList({ stats, boxed, className, ...rest }: StatListProps) {
+export const StatList = forwardRef<HTMLDListElement, StatListProps>(function StatList({ stats, boxed, className, ...rest }, ref) {
   return (
-    <dl className={cn('dhk-statlist', boxed && 'dhk-statlist--boxed', className)} {...rest}>
+    <dl ref={ref} className={cn('dhk-statlist', boxed && 'dhk-statlist--boxed', className)} {...rest}>
       {stats.map((s, i) => (
         <div className="dhk-statlist__row" key={i}>
           <dt className="dhk-statlist__key">{s.label}</dt>
@@ -30,4 +30,4 @@ export function StatList({ stats, boxed, className, ...rest }: StatListProps) {
       ))}
     </dl>
   );
-}
+});

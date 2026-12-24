@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'release/**']
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Lint, types, tests, build, package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # lint + typecheck + vitest + library build + packed-tarball check (contents, entries, SSR)
+      - run: npm run check
+
+  peers:
+    name: Typed consumers on React 18 and 19
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:peers
+
+  docs:
+    name: Docs build and real-browser gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            docs/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: docs
+      - run: npm run build
+        working-directory: docs
+      # Every route in headless Chrome: runtime errors, axe-core, keyboard and interaction contracts.
+      - run: npm run check:routes
+        working-directory: docs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome

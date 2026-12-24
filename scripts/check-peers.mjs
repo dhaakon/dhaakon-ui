@@ -18,6 +18,8 @@ const matrix = [
 
 // These are generated fixtures inside each isolated consumer, not repository imports.
 const typedConsumer = String.raw`
+import '@dhaakon/ui/styles.css';
+import '@dhaakon/ui/theme.css';
 import { createRef, type MouseEvent } from 'react';
 import {
   Button, DhaakonProvider, Field, Input, Select, SelectItem, ComboBox,
@@ -43,17 +45,17 @@ export function Consumer() {
       <SectionIntro title="Investigate the signal" lead={tone} />
       <FieldNote label="Fixture">Local peer compatibility fixture</FieldNote>
       <Button ref={buttonRef} disabled={false} aria-busy="true" onClick={click} onPress={() => {}}>Run research</Button>
-      <Field label="Experiment" required><Input ref={inputRef} defaultValue="EXP-041" /></Field>
-      <Select label="Region" defaultSelectedKey="local"><SelectItem id="local">Local</SelectItem></Select>
+      <Field label="Experiment" isRequired><Input ref={inputRef} defaultValue="EXP-041" /></Field>
+      <Select label="Region" defaultValue="local"><SelectItem id="local">Local</SelectItem></Select>
       <ComboBox label="Service"><SelectItem id="brain">Brain</SelectItem></ComboBox>
-      <MultiSelect label="Capabilities" options={[{ id: 'svg', label: 'SVG' }]} defaultValue={['svg']} onChange={(keys) => { keys.map((key) => key.toUpperCase()); }} />
+      <MultiSelect label="Capabilities" options={[{ id: 'svg', label: 'SVG' }] as const} defaultValue={['svg'] as const} onChange={(keys) => { keys.map((key) => key.toUpperCase()); }} />
       <Modal trigger={<Button>Inspect</Button>} title="Inspection">Details</Modal>
-      <Tabs defaultValue="overview" onValueChange={(value) => value.toUpperCase()}><TabList label="Views"><Tab value="overview">Overview</Tab></TabList><TabPanel value="overview">Run overview</TabPanel></Tabs>
+      <Tabs defaultValue="overview" onChange={(value) => value.toUpperCase()}><TabList aria-label="Views"><Tab value="overview">Overview</Tab></TabList><TabPanel value="overview">Run overview</TabPanel></Tabs>
       <Meter label="Storage" value={30} /><Progress label="Export" value={40} />
       <TelemetryChart title="Signal" labels={['A', 'B', 'C']} series={series} />
       <CodeSnippet code={'{"fixture":true}'} />
       <LogViewer entries={[]} />
-      <TreeView label="Files" nodes={[{ id: 'root', label: 'Root' }]} />
+      <TreeView label="Files" nodes={[{ id: 'root', label: 'Root' }] as const} />
       <VerificationCodeInput value="123" onChange={(value) => value.toUpperCase()} />
     </AppShell>
   </DhaakonProvider>;
@@ -91,7 +93,7 @@ const html = renderToString(h(core.DhaakonProvider, { theme: 'dark', locale: 'en
     h(site.FieldNote, { label: 'Fixture' }, 'Original editorial surface'),
     h(core.Button, { 'aria-busy': true }, 'Run research'),
     h(core.Field, { label: 'Experiment', id: 'experiment' }, h(core.Input, { defaultValue: 'EXP-041' })),
-    h(core.Select, { label: 'Region', defaultSelectedKey: 'local' }, h(core.SelectItem, { id: 'local' }, 'Local')),
+    h(core.Select, { label: 'Region', defaultValue: 'local' }, h(core.SelectItem, { id: 'local' }, 'Local')),
     h(core.MultiSelect, { label: 'Capabilities', options: [{ id: 'svg', label: 'SVG' }], defaultValue: ['svg'] }),
     h(core.Meter, { label: 'Storage', value: 30 }),
     h(core.Progress, { label: 'Export', value: 40 }),
@@ -146,6 +148,8 @@ try {
         '--noEmit', '--strict', '--skipLibCheck', 'false', '--jsx', 'react-jsx',
         '--module', 'ESNext', '--moduleResolution', 'Bundler', '--target', 'ES2022',
         '--lib', 'ES2022,DOM', '--types', 'react,react-dom', '--esModuleInterop',
+        // The default from TypeScript 6 on: a stylesheet import needs a declaration too.
+        '--noUncheckedSideEffectImports',
         'consumer.tsx',
       ], options);
       const result = await run(process.execPath, ['ssr.mjs'], options);

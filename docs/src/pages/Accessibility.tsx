@@ -49,7 +49,7 @@ function ScopePanel({ scope, theme, locale, density, budget, onBudgetChange }: S
       <p className="dhk-mono" style={{ margin: 0, color: 'var(--dhk-text-muted)', fontSize: '.75rem' }}>
         {locale} · {density} · {locale === 'ar-EG' ? 'RTL' : 'LTR'}
       </p>
-      <Field label={`${prefix} artifact name`} hint="Uncontrolled input: editing stays local to this field.">
+      <Field label={`${prefix} artifact name`} description="Uncontrolled input: editing stays local to this field.">
         <Input defaultValue="study-0042" mono />
       </Field>
       <NumberField
@@ -75,7 +75,7 @@ function ScopePanel({ scope, theme, locale, density, budget, onBudgetChange }: S
             This inspector should retain the originating <strong>{theme}</strong> theme,
             <strong> {density}</strong> density and <strong>{locale === 'ar-EG' ? 'right-to-left' : 'left-to-right'}</strong> direction.
           </p>
-          <Field label={`${prefix} inspector note`} hint="Tab remains inside the dialog. Escape returns focus to its trigger.">
+          <Field label={`${prefix} inspector note`} description="Tab remains inside the dialog. Escape returns focus to its trigger.">
             <Input placeholder="Record an observation…" />
           </Field>
           <p style={{ margin: 0, color: 'var(--dhk-text-muted)' }}>
@@ -177,7 +177,7 @@ export function Accessibility() {
               setValidation(invalid ? 'Draft not accepted. Enter an artifact name.' : `Local draft accepted: ${artifact.trim()}. Nothing was uploaded.`);
             }}
           >
-            <Field label="Required artifact name" required error={invalid ? 'An artifact name is required.' : undefined} hint="This draft stays in the page; validation performs no network request.">
+            <Field label="Required artifact name" isRequired errorMessage={invalid ? 'An artifact name is required.' : undefined} description="This draft stays in the page; validation performs no network request.">
               <Input value={artifact} onChange={(event) => setArtifact(event.target.value)} name="artifact" placeholder="study-0042.json" />
             </Field>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '.75rem' }}>

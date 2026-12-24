@@ -19,7 +19,7 @@ const regions = [
 export const Basic: Story = {
   render: () => (
     <div style={{ maxWidth: 320 }}>
-      <Select label="Region" placeholder="Choose a region" defaultSelectedKey="nuc">
+      <Select label="Region" placeholder="Choose a region" defaultValue="nuc">
         {regions.map((r) => (
           <SelectItem key={r.id} id={r.id}>{r.name}</SelectItem>
         ))}
@@ -41,7 +41,7 @@ export const DataDriven: Story = {
 export const WithDescription: Story = {
   render: () => (
     <div style={{ maxWidth: 320 }}>
-      <Select label="Restart policy" description="Applied on the next deploy." defaultSelectedKey="unless">
+      <Select label="Restart policy" description="Applied on the next deploy." defaultValue="unless">
         <SelectItem id="no">no</SelectItem>
         <SelectItem id="onfail">on-failure</SelectItem>
         <SelectItem id="unless">unless-stopped</SelectItem>
@@ -60,6 +60,20 @@ export const Invalid: Story = {
   ),
 };
 
+/** `isRequired` draws the same mark as `<Field isRequired>` and takes part in native validation. */
+export const Required: Story = {
+  render: () => (
+    <form style={{ maxWidth: 320, display: 'grid', gap: '1rem' }} onSubmit={(event) => event.preventDefault()}>
+      <Select label="Region" name="region" isRequired placeholder="Choose a region">
+        {regions.map((r) => (
+          <SelectItem key={r.id} id={r.id}>{r.name}</SelectItem>
+        ))}
+      </Select>
+      <button type="submit" className="dhk-btn dhk-btn--outline">Submit</button>
+    </form>
+  ),
+};
+
 export const Disabled: Story = {
   render: () => (
     <div style={{ maxWidth: 320 }}>
@@ -75,7 +89,7 @@ export const Open: Story = {
   parameters: { layout: 'padded' },
   render: () => (
     <div style={{ maxWidth: 320, height: 260 }}>
-      <Select label="Region" defaultOpen defaultSelectedKey="hetzner">
+      <Select label="Region" defaultOpen defaultValue="hetzner">
         {regions.map((r) => (
           <SelectItem key={r.id} id={r.id}>{r.name}</SelectItem>
         ))}

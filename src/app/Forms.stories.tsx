@@ -21,7 +21,7 @@ export const Sections: Story = {
   render: () => (
     <div style={{ maxWidth: 900 }}>
       <FormSection title="General" description="How this team appears across Gitea, Zulip and the board.">
-        <Field label="Team name" hint="Lowercase — used as the Gitea org slug.">
+        <Field label="Team name" description="Lowercase — used as the Gitea org slug.">
           <Input defaultValue="skunkworks" />
         </Field>
         <Field label="Description">
@@ -30,7 +30,7 @@ export const Sections: Story = {
       </FormSection>
       <FormSection title="Defaults" description="Applied to every agent this team spawns.">
         <Field label="Model">
-          <Select aria-label="Model" defaultSelectedKey="sonnet">
+          <Select aria-label="Model" defaultValue="sonnet">
             <SelectItem id="opus">claude-opus-5</SelectItem>
             <SelectItem id="sonnet">claude-sonnet-5</SelectItem>
           </Select>
@@ -46,25 +46,25 @@ export const Settings: Story = {
       <SettingRow
         title="Auto-restart containers"
         description="Recreate a container when its health check fails three times running."
-        control={<Switch aria-label="Auto-restart containers" defaultSelected />}
+        control={(labelling) => <Switch {...labelling} defaultSelected />}
       />
       <SettingRow
         title="Anonymous metrics"
         description="Sends aggregate counts only. Never repository contents or prompts."
-        control={<Switch aria-label="Anonymous metrics" />}
+        control={(labelling) => <Switch {...labelling} />}
       />
       <SettingRow
         title="Log retention"
         description="How long container logs are kept before rotation."
-        control={
+        control={(labelling) => (
           <div style={{ minWidth: 140 }}>
-            <Select aria-label="Log retention" defaultSelectedKey="30">
+            <Select {...labelling} defaultValue="30">
               <SelectItem id="7">7 days</SelectItem>
               <SelectItem id="30">30 days</SelectItem>
               <SelectItem id="90">90 days</SelectItem>
             </Select>
           </div>
-        }
+        )}
       />
       <SettingRow
         title="Delete this team"

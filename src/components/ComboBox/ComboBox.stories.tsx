@@ -45,3 +45,23 @@ export const AllowsCustomValue: Story = {
     </div>
   ),
 };
+
+export const Invalid: Story = {
+  render: () => (
+    <div style={{ maxWidth: 320 }}>
+      <ComboBox label="Service" isRequired errorMessage="Choose a running service.">
+        {services.map((s) => <SelectItem key={s} id={s}>{s}</SelectItem>)}
+      </ComboBox>
+    </div>
+  ),
+};
+
+export const Disabled: Story = {
+  render: () => (
+    <div style={{ maxWidth: 320 }}>
+      <ComboBox label="Service" isDisabled defaultValue="brain">
+        {services.map((s) => <SelectItem key={s} id={s}>{s}</SelectItem>)}
+      </ComboBox>
+    </div>
+  ),
+};

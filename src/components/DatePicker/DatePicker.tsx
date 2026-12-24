@@ -1,8 +1,10 @@
-import { type ReactNode } from 'react';
+'use client';
+
 import {
-  Label,
-  Text,
-  FieldError,
+  forwardRef,
+  type ForwardedRef, type ReactElement, type ReactNode, type RefAttributes,
+} from 'react';
+import {
   DatePicker as AriaDatePicker,
   DateRangePicker as AriaDateRangePicker,
   Group,
@@ -14,8 +16,8 @@ import {
   type DateValue,
 } from 'react-aria-components';
 import { cn } from '../../lib/cn';
-import { hasFieldMessage } from '../../lib/fieldMessage';
 import { CalendarIcon } from '../../lib/icons';
+import { ControlLabel, ControlMessages, invalidFrom } from '../Field/ControlParts';
 import { Segments } from '../DateField/DateField';
 import { Calendar, RangeCalendar } from '../Calendar/Calendar';
 
@@ -23,6 +25,7 @@ export interface DatePickerProps<T extends DateValue>
   extends Omit<AriaDatePickerProps<T>, 'children' | 'className'> {
   label?: ReactNode;
   description?: ReactNode;
+  /** Error message; also flips the control into its invalid state. */
   errorMessage?: ReactNode;
   className?: string;
 }
@@ -33,73 +36,74 @@ export interface DatePickerProps<T extends DateValue>
  * Both routes stay open: type the date directly, or pick it. That matters —
  * a calendar-only control is slow for a date you already know.
  */
-export function DatePicker<T extends DateValue>({
-  label,
-  description,
-  errorMessage,
-  className,
-  ...rest
-}: DatePickerProps<T>) {
-  const hasError = hasFieldMessage(errorMessage);
+export const DatePicker = forwardRef(function DatePicker<T extends DateValue>(
+  { label, description, errorMessage, className, ...rest }: DatePickerProps<T>,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
   return (
-    <AriaDatePicker {...rest} isInvalid={rest.isInvalid ?? (hasError ? true : undefined)} className={cn('dhk-datefield', className)}>
-      {label != null && <Label className="dhk-control-label">{label}</Label>}
+    <AriaDatePicker
+      {...rest}
+      ref={ref}
+      isInvalid={invalidFrom(rest.isInvalid, errorMessage)}
+      className={cn('dhk-datefield', className)}
+    >
+      {label != null && <ControlLabel isRequired={rest.isRequired}>{label}</ControlLabel>}
       <Group className="dhk-datefield__box">
         <Segments />
-        <AriaButton className="dhk-field-trigger" aria-label="Open calendar">
+        {/* No aria-label: React Aria names the button "Calendar" in the user's
+            language and ties it to the field's label. */}
+        <AriaButton className="dhk-field-trigger">
           <CalendarIcon />
         </AriaButton>
       </Group>
-      {description != null && !hasError && (
-        <Text slot="description" className="dhk-control-desc">{description}</Text>
-      )}
-      <FieldError className="dhk-control-error">{hasError ? errorMessage : undefined}</FieldError>
-      <Popover className="dhk-popover">
+      <ControlMessages description={description} errorMessage={errorMessage} />
+      <Popover className="dhk-popover dhk-popover--calendar">
         <Dialog>
           <Calendar />
         </Dialog>
       </Popover>
     </AriaDatePicker>
   );
-}
+}) as <T extends DateValue>(props: DatePickerProps<T> & RefAttributes<HTMLDivElement>) => ReactElement | null;
 
 export interface DateRangePickerProps<T extends DateValue>
   extends Omit<AriaDateRangePickerProps<T>, 'children' | 'className'> {
   label?: ReactNode;
   description?: ReactNode;
+  /** Error message; also flips the control into its invalid state. */
   errorMessage?: ReactNode;
   className?: string;
 }
 
 /** Start and end dates in one control, backed by a two-ended calendar. */
-export function DateRangePicker<T extends DateValue>({
-  label,
-  description,
-  errorMessage,
-  className,
-  ...rest
-}: DateRangePickerProps<T>) {
-  const hasError = hasFieldMessage(errorMessage);
+export const DateRangePicker = forwardRef(function DateRangePicker<T extends DateValue>(
+  { label, description, errorMessage, className, ...rest }: DateRangePickerProps<T>,
+  ref: ForwardedRef<HTMLDivElement>,
+) {
   return (
-    <AriaDateRangePicker {...rest} isInvalid={rest.isInvalid ?? (hasError ? true : undefined)} className={cn('dhk-datefield', className)}>
-      {label != null && <Label className="dhk-control-label">{label}</Label>}
+    <AriaDateRangePicker
+      {...rest}
+      ref={ref}
+      isInvalid={invalidFrom(rest.isInvalid, errorMessage)}
+      className={cn('dhk-datefield', className)}
+    >
+      {label != null && <ControlLabel isRequired={rest.isRequired}>{label}</ControlLabel>}
       <Group className="dhk-datefield__box">
-        <Segments slot="start" />
-        <span aria-hidden className="dhk-daterange__sep">–</span>
-        <Segments slot="end" />
-        <AriaButton className="dhk-field-trigger" aria-label="Open calendar">
+        <div className="dhk-daterange__inputs">
+          <Segments slot="start" />
+          <span aria-hidden className="dhk-daterange__sep">–</span>
+          <Segments slot="end" />
+        </div>
+        <AriaButton className="dhk-field-trigger">
           <CalendarIcon />
         </AriaButton>
       </Group>
-      {description != null && !hasError && (
-        <Text slot="description" className="dhk-control-desc">{description}</Text>
-      )}
-      <FieldError className="dhk-control-error">{hasError ? errorMessage : undefined}</FieldError>
-      <Popover className="dhk-popover">
+      <ControlMessages description={description} errorMessage={errorMessage} />
+      <Popover className="dhk-popover dhk-popover--calendar">
         <Dialog>
           <RangeCalendar />
         </Dialog>
       </Popover>
     </AriaDateRangePicker>
   );
-}
+}) as <T extends DateValue>(props: DateRangePickerProps<T> & RefAttributes<HTMLDivElement>) => ReactElement | null;

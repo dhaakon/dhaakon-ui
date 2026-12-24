@@ -1,4 +1,4 @@
-import { type HTMLAttributes } from 'react';
+import { forwardRef, type HTMLAttributes } from 'react';
 import { cn } from '../lib/cn';
 
 /** The glyph vocabulary dhaakon.com annotates with. */
@@ -22,9 +22,10 @@ export interface MarkerProps extends HTMLAttributes<HTMLSpanElement> {
   tone?: 'subtle' | 'ink' | 'accent';
 }
 
-export function Marker({ glyph, tone = 'subtle', className, children, ...rest }: MarkerProps) {
+export const Marker = forwardRef<HTMLSpanElement, MarkerProps>(function Marker({ glyph, tone = 'subtle', className, children, ...rest }, ref) {
   return (
     <span
+      ref={ref}
       aria-hidden
       className={cn('dhk-marker', tone !== 'subtle' && `dhk-marker--${tone}`, className)}
       {...rest}
@@ -32,4 +33,4 @@ export function Marker({ glyph, tone = 'subtle', className, children, ...rest }:
       {glyph ? GLYPHS[glyph] : children}
     </span>
   );
-}
+});

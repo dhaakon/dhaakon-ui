@@ -13,6 +13,7 @@ import {
 const THEME_KEY = "dhaakon-ui-docs-theme";
 const guides = [
   ["/", "Overview"],
+  ["/release", "What changed in 1.0"],
   ["/workbench", "Research workbench"],
   ["/editorial", "Editorial practice"],
   ["/accessibility", "Interaction contracts"],
@@ -130,6 +131,7 @@ export function Layout() {
         </button>
       </header>
       <div className="doc-shell">
+        {/* eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- Escape on any link in it closes the menu */}
         <nav
           id="doc-navigation"
           className={`doc-side${menuOpen ? " doc-side--open" : ""}`}

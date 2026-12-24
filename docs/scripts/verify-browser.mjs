@@ -11,10 +11,28 @@ const output = resolve(here, '../../test-results');
 const registry = await readFile(resolve(here, '../src/lib/registry.ts'), 'utf8');
 const slugs = [...registry.matchAll(/\bslug:\s*['"]([^'"]+)['"]/g)].map((match) => match[1]);
 assert(slugs.length > 70 && new Set(slugs).size === slugs.length, 'catalogue parsing/unique routes');
-const routes = ['/', '/install', '/foundations', '/components', '/showcase', '/workbench', '/editorial', '/accessibility', '/agent-skill', ...slugs.map((slug) => '/components/' + slug)];
+const routes = ['/', '/install', '/foundations', '/components', '/showcase', '/workbench', '/editorial', '/accessibility', '/agent-skill', '/release', ...slugs.map((slug) => '/components/' + slug)];
 const selectedRoutes = process.env.UI_CHECK_ROUTES ? routes.filter((route) => process.env.UI_CHECK_ROUTES.split(',').includes(route)) : routes;
 assert(selectedRoutes.length, 'at least one route must be checked');
 const axe = await readFile(resolve(here, '../../node_modules/axe-core/axe.min.js'), 'utf8');
+
+// The colour audit must read the settled page. Under reduced motion the kit gives every
+// element a 0.01 ms transition, and in a row that `content-visibility: auto` is skipping
+// that transition waits until the row is on screen. Asked by axe after a theme switch, such a
+// row answers with the colour it had before the switch. So: render every row, let two frames
+// pass, ask every element for its style, and finish whatever transitions that started.
+const SETTLE = `new Promise((done) => {
+  if (!window.renderEverything) {
+    window.renderEverything = new CSSStyleSheet();
+    window.renderEverything.replaceSync('* { content-visibility: visible !important }');
+    document.adoptedStyleSheets = [...document.adoptedStyleSheets, window.renderEverything];
+  }
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    for (const el of document.querySelectorAll('*')) getComputedStyle(el).color;
+    for (const animation of document.getAnimations()) if (animation instanceof CSSTransition) animation.finish();
+    done(true);
+  }));
+})`;
 const server = process.argv[2] ? null : await serveBuiltDocs(resolve(here, '../dist'));
 const base = process.argv[2] ?? server.url;
 const browser = await launchBrowser();
@@ -29,6 +47,8 @@ async function until(expression, label, timeout = 12000) {
   } while (Date.now() < deadline);
   throw new Error('Timed out: ' + label);
 }
+const settle = () => browser.evaluate(SETTLE);
+const audit = () => browser.evaluate("axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','best-practice'] } }).then(result => result.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.map(n => ({target: n.target, summary: n.failureSummary})).slice(0, 10) })))");
 async function navigate(route) {
   await browser.send('Page.navigate', { url: base + '/#' + route });
   await until("document.querySelector('main')?.dataset.route === " + JSON.stringify(route) + " && document.querySelector('main h1') && !document.querySelector('main .doc-loading')", route + ' content');
@@ -97,7 +117,8 @@ try {
       for (const theme of ['light', 'dark']) {
         await browser.evaluate("void document.documentElement.setAttribute('data-theme', " + JSON.stringify(theme) + ")");
         await delay(80);
-        const violations = await browser.evaluate("axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a','wcag2aa','wcag21aa','best-practice'] } }).then(result => result.violations.map(v => ({ id: v.id, impact: v.impact, description: v.description, nodes: v.nodes.map(n => ({target: n.target, summary: n.failureSummary})).slice(0, 10) })))");
+        await settle();
+        const violations = await audit();
         if (violations.length) report.accessibility.push({ route, theme, violations });
       }
       await browser.evaluate("void document.documentElement.setAttribute('data-theme', 'light')");
@@ -120,6 +141,22 @@ try {
     await key('Escape');
     await until("!document.querySelector('[role=dialog]')", 'Escape close');
     await until("document.activeElement?.textContent.trim() === 'Spawn agent'", 'trigger focus return');
+  });
+  await check('Dialog is centred under a CSS reset, takes focus and gives it back', async () => {
+    await navigate('/components/dialog');
+    // What Tailwind's preflight does to every element, the margins of `<dialog>` included.
+    await browser.evaluate("void document.head.insertAdjacentHTML('beforeend', '<style data-gate-reset>@layer reset { * { margin: 0; padding: 0; } }</style>')");
+    await browser.evaluate("void document.querySelector('.doc-demo__stage button').focus()");
+    await key('Enter');
+    await until("document.querySelector('dialog.dhk-dialog[open]')?.contains(document.activeElement)", 'dialog focus setup');
+    await settle();
+    const offsets = await browser.evaluate("(() => { const r = document.querySelector('dialog.dhk-dialog[open]').getBoundingClientRect(); return [r.left - (document.documentElement.clientWidth - r.right), r.top - (innerHeight - r.bottom)]; })()");
+    // As much as a scrollbar's width: its place stays empty while the page does not scroll.
+    assert(offsets.every((offset) => Math.abs(offset) <= 20), 'dialog is off centre by ' + offsets.map(Math.round).join(', ') + 'px');
+    await key('Escape');
+    await until("!document.querySelector('dialog.dhk-dialog[open]')", 'Escape close');
+    await until("document.activeElement === document.querySelector('.doc-demo__stage button')", 'trigger focus return');
+    await browser.evaluate("void document.querySelector('[data-gate-reset]').remove()");
   });
   await check('Command search filters and keyboard executes', async () => {
     await navigate('/components/command-menu');
@@ -146,6 +183,57 @@ try {
     const worst = Math.max(...offsets.flat().map(Math.abs));
     assert(worst <= 0.75, 'a thumb is ' + worst.toFixed(2) + 'px off the centre line of its track');
   });
+  await check('Fields are as high as their token, in both densities', async () => {
+    const boxes = { input: '.dhk-input:not(textarea)', select: '.dhk-select-trigger', 'multi-select': '.dhk-select-trigger', combobox: '.dhk-combobox-input', 'number-field': '.dhk-numberfield__box', 'search-field': '.dhk-searchfield__box', 'date-field': '.dhk-datefield__box', 'date-picker': '.dhk-datefield__box' };
+    for (const [slug, selector] of Object.entries(boxes)) {
+      await navigate('/components/' + slug);
+      for (const [density, expected] of [['comfortable', 36], ['compact', 32]]) {
+        await browser.evaluate("void document.querySelector('.doc-demo__stage').setAttribute('data-density', " + JSON.stringify(density) + ")");
+        await settle();
+        const heights = await browser.evaluate("[...document.querySelectorAll('.doc-demo__stage ' + " + JSON.stringify(selector) + ")].map((el) => el.getBoundingClientRect().height)");
+        assert(heights.length && heights.every((height) => Math.abs(height - expected) < 0.1), slug + ', ' + density + ': expected ' + expected + 'px, found ' + heights.join(', '));
+      }
+    }
+  });
+  await check('The close buttons of an alert and a toast are targets of 24px', async () => {
+    for (const [slug, selector] of [['alert', '.dhk-alert__close'], ['toast', '.dhk-toast__close']]) {
+      await navigate('/components/' + slug);
+      if (slug === 'toast') await clickText('Sticky danger');
+      await until("!!document.querySelector(" + JSON.stringify(selector) + ")", slug + ' close button');
+      await settle();
+      const size = await browser.evaluate("(() => { const r = document.querySelector(" + JSON.stringify(selector) + ").getBoundingClientRect(); return [r.width, r.height]; })()");
+      assert(size.every((side) => side >= 24), slug + ': ' + size.join(' by ') + 'px');
+    }
+  });
+  await check('A digit typed into a filled verification code cell replaces the one there', async () => {
+    await navigate('/components/verification-code');
+    const digit = async (text) => {
+      const windowsVirtualKeyCode = 48 + Number(text);
+      await browser.send('Input.dispatchKeyEvent', { type: 'keyDown', key: text, code: 'Digit' + text, text, windowsVirtualKeyCode });
+      await browser.send('Input.dispatchKeyEvent', { type: 'keyUp', key: text, code: 'Digit' + text, windowsVirtualKeyCode });
+    };
+    await browser.evaluate("void document.querySelector('.dhk-codeinput input').focus()");
+    for (const text of '123456') await digit(text);
+    await until("document.querySelector('.dhk-codeinput input').value === '123456'", 'typed code');
+    const cell = await browser.evaluate("(() => { const r = document.querySelectorAll('.dhk-codeinput__box')[2].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()");
+    for (const type of ['mousePressed', 'mouseReleased']) await browser.send('Input.dispatchMouseEvent', { type, ...cell, button: 'left', clickCount: 1 });
+    await digit('9');
+    await delay(100);
+    assert.equal(await browser.evaluate("document.querySelector('.dhk-codeinput input').value"), '129456');
+  });
+  await check('The language of the page wins over that of the browser', async () => {
+    const userAgent = await browser.evaluate('navigator.userAgent');
+    await browser.send('Network.setUserAgentOverride', { userAgent, acceptLanguage: 'ar-EG,ar' });
+    await browser.send('Page.reload');
+    await delay(300);
+    await navigate('/components/calendar');
+    const state = await browser.evaluate("(() => { const root = document.querySelector('.dhk-root'); return { browser: navigator.language, page: document.documentElement.lang, lang: root.lang, dir: root.dir }; })()");
+    await browser.send('Network.setUserAgentOverride', { userAgent, acceptLanguage: 'en-US,en' });
+    await browser.send('Page.reload');
+    await delay(300);
+    assert.equal(state.browser, 'ar-EG', 'the browser language was not emulated');
+    assert(state.lang.startsWith(state.page) && state.dir === 'ltr', JSON.stringify(state));
+  });
   await check('Workbench runs, completes, filters and inspects local evidence', async () => {
     await navigate('/workbench');
     await clickText('Run experiment ↗');
@@ -168,8 +256,9 @@ try {
     await browser.evaluate("void document.querySelector('.doc-top__theme').click()");
     await delay(200);
     await capture('workbench-dark');
+    await settle();
     await browser.evaluate(axe);
-    const violations = await browser.evaluate("axe.run(document, {runOnly: {type:'tag',values:['wcag2a','wcag2aa','wcag21aa','best-practice']}}).then(r=>r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary})).slice(0,10)})))");
+    const violations = await audit();
     if (violations.length) report.accessibility.push({ route: '/workbench', theme: 'dark', violations });
     assert.equal(await browser.evaluate("document.documentElement.scrollWidth > innerWidth + 1"), false);
   });
@@ -205,7 +294,7 @@ try {
     await browser.evaluate("void document.querySelector('#doc-search').focus()");
     await key('Escape');
     assert(await browser.evaluate("document.activeElement === document.querySelector('.doc-menu-toggle')"));
-    for (const route of ['/', '/workbench', '/editorial', '/accessibility', '/agent-skill', '/foundations', '/showcase', '/components/multi-select', '/components/drawer', '/components/telemetry-chart', '/components/verification-code']) {
+    for (const route of ['/', '/release', '/workbench', '/editorial', '/accessibility', '/agent-skill', '/foundations', '/showcase', '/components/multi-select', '/components/drawer', '/components/telemetry-chart', '/components/verification-code']) {
       await navigate(route);
       assert(await browser.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), route + ' mobile overflow');
     }
@@ -213,6 +302,21 @@ try {
     await capture('home-mobile');
     await navigate('/workbench');
     await capture('workbench-mobile');
+  });
+  // Mobile emulation lets the layout viewport grow to fit what overflows, which hides the
+  // overflow from the check above. A desktop window dragged to the same width does not.
+  await check('Routes fit a 390px desktop window', async () => {
+    await browser.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
+    for (const route of ['/', '/release', '/workbench', '/editorial', '/accessibility', '/agent-skill', '/foundations', '/showcase', '/components/multi-select', '/components/drawer', '/components/telemetry-chart', '/components/verification-code', '/components/table', '/components/data-table', '/components/data-view', '/components/tabs']) {
+      await navigate(route);
+      const over = await browser.evaluate("document.documentElement.scrollWidth - innerWidth");
+      assert(over <= 1, route + ' overflows a 390px window by ' + over + 'px');
+      // What fits on a wide page scrolls here, and has to be reachable from the keyboard.
+      await browser.evaluate(axe);
+      await settle();
+      const violations = await audit();
+      if (violations.length) report.accessibility.push({ route, width: 390, violations });
+    }
   });
   await check('Reduced motion keeps data and essential content available', async () => {
     await navigate('/workbench');

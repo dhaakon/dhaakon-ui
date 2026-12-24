@@ -1,7 +1,7 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
-export type FeaturedIconTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger';
+export type FeaturedIconTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger';
 
 export interface FeaturedIconProps extends HTMLAttributes<HTMLSpanElement> {
   children: ReactNode;
@@ -15,21 +15,18 @@ export interface FeaturedIconProps extends HTMLAttributes<HTMLSpanElement> {
 
 /**
  * An icon in a bordered frame — the lead-in for empty states, alerts and
- * feature rows. Decorative by default; give it a `role`/`aria-label` if it
- * carries meaning on its own.
+ * feature rows. Decorative (`aria-hidden`) by default; give it `role="img"`
+ * and an `aria-label` if it carries meaning on its own, and it is exposed.
  */
-export function FeaturedIcon({
-  children,
-  size = 'md',
-  tone = 'neutral',
-  solid,
-  circle,
-  className,
-  ...rest
-}: FeaturedIconProps) {
+export const FeaturedIcon = forwardRef<HTMLSpanElement, FeaturedIconProps>(function FeaturedIcon(
+  { children, size = 'md', tone = 'neutral', solid, circle, className, ...rest },
+  ref,
+) {
+  const named = rest.role != null || rest['aria-label'] != null || rest['aria-labelledby'] != null;
   return (
     <span
-      aria-hidden
+      ref={ref}
+      aria-hidden={named ? undefined : true}
       className={cn(
         'dhk-featured-icon',
         `dhk-featured-icon--${size}`,
@@ -43,4 +40,4 @@ export function FeaturedIcon({
       {children}
     </span>
   );
-}
+});

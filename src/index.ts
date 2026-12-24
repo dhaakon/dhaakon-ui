@@ -28,10 +28,10 @@ export {
   type MenuGroupProps,
   type SubMenuProps,
 } from './components/Menu/Menu';
-export { Toolbar, ToolbarSeparator, type ToolbarProps } from './components/Toolbar/Toolbar';
+export { Toolbar, ToolbarSeparator, type ToolbarProps, type ToolbarSeparatorProps } from './components/Toolbar/Toolbar';
 
 /* ---- forms ------------------------------------------------------ */
-export { Field, useField, type FieldProps } from './components/Field/Field';
+export { Field, useField, type FieldProps, type FieldContextValue } from './components/Field/Field';
 export { Input, type InputProps } from './components/Input/Input';
 export { Textarea, type TextareaProps } from './components/Textarea/Textarea';
 export { Checkbox, CheckboxGroup, type CheckboxProps, type CheckboxGroupProps } from './components/Checkbox/Checkbox';
@@ -91,6 +91,7 @@ export {
   Tab,
   TabPanel,
   type TabsProps,
+  type TabListProps,
   type TabProps,
   type TabPanelProps,
 } from './components/Tabs/Tabs';
@@ -105,9 +106,11 @@ export {
   DataCell,
   SelectionColumn,
   type DataTableProps,
-  type ColumnProps,
-  type RowProps,
-  type CellProps,
+  type DataTableHeaderProps,
+  type DataTableBodyProps,
+  type DataColumnProps,
+  type DataRowProps,
+  type DataCellProps,
 } from './components/DataTable/DataTable';
 export {
   GridList,
@@ -115,6 +118,7 @@ export {
   GridListAction,
   type GridListProps,
   type GridListItemProps,
+  type GridListActionProps,
 } from './components/GridList/GridList';
 export { Dialog, type DialogProps } from './components/Dialog/Dialog';
 export { Modal, type ModalProps } from './components/Modal/Modal';
@@ -139,6 +143,8 @@ export {
   useToast,
   type ToastOptions,
   type ToastTone,
+  type ToastApi,
+  type ToastProviderProps,
 } from './components/Toast/Toast';
 export { Tooltip, type TooltipProps } from './components/Tooltip/Tooltip';
 
@@ -153,7 +159,7 @@ export {
 } from './components/Avatar/Avatar';
 export { FeaturedIcon, type FeaturedIconProps, type FeaturedIconTone } from './components/FeaturedIcon/FeaturedIcon';
 export { Breadcrumbs, Breadcrumb, type BreadcrumbsProps, type BreadcrumbProps } from './components/Breadcrumbs/Breadcrumbs';
-export { Pagination, type PaginationProps } from './components/Pagination/Pagination';
+export { Pagination, type PaginationProps, type PaginationLabels } from './components/Pagination/Pagination';
 
 /* ---- utilities --------------------------------------------------- */
 export { MultiSelect, type MultiSelectProps, type MultiSelectOption } from './components/MultiSelect/MultiSelect';
@@ -161,3 +167,8 @@ export { Drawer, type DrawerProps } from './components/Drawer/Drawer';
 
 export { cn } from './lib/cn';
 export * as tokens from './tokens';
+
+/* ---- value types -------------------------------------------------- */
+// The types the components above take and hand back, so a consumer can type a handler
+// without importing a transitive dependency.
+export type { Key, DateValue, TimeValue, Color } from 'react-aria-components';

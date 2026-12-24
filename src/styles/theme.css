@@ -3,9 +3,10 @@
  * dhaakon tokens as utilities (`bg-paper`, `text-ink`, `font-mono`, …):
  *
  *   @import 'tailwindcss';
+ *   @import '@dhaakon/ui/styles.css' layer(components);
  *   @import '@dhaakon/ui/theme.css';
  *
- * The values mirror src/styles/dhaakon-ui.css — keep them in sync.
+ * The values mirror src/styles/dhaakon-ui.css; tests/tokens.test.ts compares them.
  */
 
 @theme {
@@ -20,9 +21,9 @@
   --color-violet: #8a5cff;
   --color-acid: #d9ff43;
 
-  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: 'IBM Plex Serif', ui-serif, Georgia, serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'IBM Plex Serif', ui-serif, Georgia, 'Times New Roman', serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --font-condensed: 'IBM Plex Sans Condensed', 'IBM Plex Sans', sans-serif;
 
   --text-display: clamp(4rem, 9vw, 10rem);

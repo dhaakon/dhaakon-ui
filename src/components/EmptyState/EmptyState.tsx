@@ -1,4 +1,4 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 
 export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
@@ -14,17 +14,12 @@ export interface EmptyStateProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
  * The "nothing here" panel. Say why it is empty and give one clear action;
  * an empty list with no next step is a dead end.
  */
-export function EmptyState({
-  icon,
-  title,
-  description,
-  actions,
-  className,
-  children,
-  ...rest
-}: EmptyStateProps) {
+export const EmptyState = forwardRef<HTMLDivElement, EmptyStateProps>(function EmptyState(
+  { icon, title, description, actions, className, children, ...rest },
+  ref,
+) {
   return (
-    <div className={cn('dhk-empty', className)} {...rest}>
+    <div ref={ref} className={cn('dhk-empty', className)} {...rest}>
       {icon}
       <div>
         <div className="dhk-empty__title">{title}</div>
@@ -34,4 +29,4 @@ export function EmptyState({
       {actions != null && <div className="dhk-empty__actions">{actions}</div>}
     </div>
   );
-}
+});

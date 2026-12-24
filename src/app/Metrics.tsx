@@ -1,8 +1,9 @@
-import { type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, type HTMLAttributes, type ReactNode, type SVGAttributes } from 'react';
 import { cn } from '../lib/cn';
 
-export interface SparklineProps extends Omit<HTMLAttributes<SVGSVGElement>, 'values'> {
-  values: number[];
+export interface SparklineProps extends Omit<SVGAttributes<SVGSVGElement>, 'values' | 'height'> {
+  /** Samples, oldest first. Entries that are not finite numbers are skipped. */
+  values: readonly number[];
   tone?: 'neutral' | 'accent' | 'success' | 'danger';
   /** Fill the area under the line. */
   area?: boolean;
@@ -11,50 +12,67 @@ export interface SparklineProps extends Omit<HTMLAttributes<SVGSVGElement>, 'val
 
 /**
  * A tiny trend line. Decorative by default — the number beside it carries the
- * meaning, so it is hidden from assistive tech unless you give it a label.
+ * meaning, so it is hidden from assistive tech unless you give it a label
+ * (`aria-label` or `aria-labelledby`).
  */
-export function Sparkline({
+export const Sparkline = forwardRef<SVGSVGElement, SparklineProps>(function Sparkline({
   values,
   tone = 'neutral',
   area = true,
   height = 32,
   className,
-  'aria-label': ariaLabel,
+  style,
   ...rest
-}: SparklineProps) {
-  if (values.length < 2) return null;
+}, ref) {
+  // A loop, not Math.min(...values): spreading a long series overflows the call stack.
+  let min = Infinity;
+  let max = -Infinity;
+  let count = 0;
+  for (const value of values) {
+    if (!Number.isFinite(value)) continue;
+    count += 1;
+    if (value < min) min = value;
+    if (value > max) max = value;
+  }
+  if (count < 2) return null;
 
-  const min = Math.min(...values);
-  const max = Math.max(...values);
   // A flat series would divide by zero; draw it down the middle instead.
   const span = max - min || 1;
-  const step = 100 / (values.length - 1);
-  const pts = values.map((v, i) => [i * step, 100 - ((v - min) / span) * 100] as const);
-  const line = pts.map(([x, y]) => `${x},${y}`).join(' ');
+  const step = 100 / (count - 1);
+  const points: string[] = [];
+  for (const value of values) {
+    if (!Number.isFinite(value)) continue;
+    points.push(`${+(points.length * step).toFixed(3)},${+(100 - ((value - min) / span) * 100).toFixed(3)}`);
+  }
+  const line = points.join(' ');
+  const named = rest['aria-label'] != null || rest['aria-labelledby'] != null;
 
   return (
     <svg
+      ref={ref}
       className={cn('dhk-sparkline', className)}
       data-tone={tone}
       viewBox="0 0 100 100"
       preserveAspectRatio="none"
-      style={{ height }}
-      role={ariaLabel ? 'img' : undefined}
-      aria-label={ariaLabel}
-      aria-hidden={ariaLabel ? undefined : true}
+      role={named ? 'img' : undefined}
+      aria-hidden={named ? undefined : true}
       {...rest}
+      style={{ height, ...style }}
     >
       {area && <polygon className="dhk-sparkline__area" points={`0,100 ${line} 100,100`} />}
       <polyline className="dhk-sparkline__line" points={line} />
     </svg>
   );
-}
+});
 
 export interface MetricTileProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'> {
   label: ReactNode;
   value: ReactNode;
   unit?: ReactNode;
-  /** Signed change, e.g. `+12%`. The sign drives the colour. */
+  /**
+   * Signed change, e.g. `+12%` or `-0.4 ms`. The sign drives the direction and
+   * so the colour; a change of zero is flat whatever its sign.
+   */
   delta?: string;
   /** Overrides the direction inferred from `delta`'s sign. */
   deltaDirection?: 'up' | 'down' | 'flat';
@@ -66,13 +84,24 @@ export interface MetricTileProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   chart?: ReactNode;
 }
 
+const MINUS = '\u2212';
+
+function inferDirection(delta: string): 'up' | 'down' | 'flat' {
+  const text = delta.trim();
+  const magnitude = Number.parseFloat(text.replace(/^[+\-\u2212]\s*/, '').replace(',', '.'));
+  if (magnitude === 0) return 'flat';
+  if (text.startsWith('-') || text.startsWith(MINUS)) return 'down';
+  if (text.startsWith('+')) return 'up';
+  return 'flat';
+}
+
 /**
  * One number, with optional change and trend.
  *
  * `invertDelta` matters more than it looks: an increase is not automatically
  * good, and colouring a rising error rate green is worse than not colouring it.
  */
-export function MetricTile({
+export const MetricTile = forwardRef<HTMLDivElement, MetricTileProps>(function MetricTile({
   label,
   value,
   unit,
@@ -83,13 +112,13 @@ export function MetricTile({
   chart,
   className,
   ...rest
-}: MetricTileProps) {
-  const dir =
-    deltaDirection ??
-    (delta == null ? undefined : delta.startsWith('-') ? 'down' : delta.startsWith('+') ? 'up' : 'flat');
+}, ref) {
+  const dir = deltaDirection ?? (delta == null ? undefined : inferDirection(delta));
+  const magnitude = delta?.trim().replace(/^[+\-\u2212]\s*/, '');
 
   return (
     <div
+      ref={ref}
       className={cn('dhk-metric', className)}
       data-invert={invertDelta ? '' : undefined}
       {...rest}
@@ -103,7 +132,10 @@ export function MetricTile({
         <span className="dhk-metric__foot">
           {delta != null && (
             <span className="dhk-metric__delta" data-dir={dir}>
-              {dir === 'up' ? '↑' : dir === 'down' ? '↓' : '→'} {delta.replace(/^[+-]/, '')}
+              {/* The arrow is for the eye. The sign is what gets read, and it needs no translation. */}
+              <span aria-hidden>{dir === 'up' ? '↑' : dir === 'down' ? '↓' : '→'} </span>
+              {dir !== 'flat' && <span className="dhk-sr-only">{dir === 'up' ? '+' : MINUS}</span>}
+              {magnitude}
             </span>
           )}
           {caption}
@@ -112,7 +144,7 @@ export function MetricTile({
       {chart}
     </div>
   );
-}
+});
 
 export interface MetricRowProps extends HTMLAttributes<HTMLDivElement> {
   /** Minimum tile width before the row wraps. Default `12rem`. */
@@ -121,14 +153,15 @@ export interface MetricRowProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /** A hairline-separated band of `MetricTile`s that wraps on narrow screens. */
-export function MetricRow({ minWidth = '12rem', className, children, ...rest }: MetricRowProps) {
+export const MetricRow = forwardRef<HTMLDivElement, MetricRowProps>(function MetricRow({ minWidth = '12rem', className, style, children, ...rest }, ref) {
   return (
     <div
+      ref={ref}
       className={cn('dhk-metricrow', className)}
-      style={{ ['--_min' as string]: minWidth }}
       {...rest}
+      style={{ ['--_min' as string]: minWidth, ...style }}
     >
       {children}
     </div>
   );
-}
+});

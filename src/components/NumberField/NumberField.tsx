@@ -1,8 +1,7 @@
-import { type ReactNode } from 'react';
+'use client';
+
+import { forwardRef, type ReactNode, type Ref } from 'react';
 import {
-  Label,
-  Text,
-  FieldError,
   NumberField as AriaNumberField,
   Group,
   Input as AriaInput,
@@ -10,15 +9,18 @@ import {
   type NumberFieldProps as AriaNumberFieldProps,
 } from 'react-aria-components';
 import { cn } from '../../lib/cn';
-import { hasFieldMessage } from '../../lib/fieldMessage';
+import { ControlLabel, ControlMessages, invalidFrom } from '../Field/ControlParts';
 
 export interface NumberFieldProps extends Omit<AriaNumberFieldProps, 'children' | 'className'> {
   label?: ReactNode;
   description?: ReactNode;
+  /** Error message; also flips the control into its invalid state. */
   errorMessage?: ReactNode;
   /** Hide the +/− steppers; arrow keys and scroll still work. */
   hideSteppers?: boolean;
   className?: string;
+  /** The text input, for focusing or measuring it. */
+  inputRef?: Ref<HTMLInputElement>;
 }
 
 /**
@@ -30,35 +32,30 @@ export interface NumberFieldProps extends Omit<AriaNumberFieldProps, 'children' 
  * string. `formatOptions` takes `Intl.NumberFormat` options for units,
  * currency and percent.
  */
-export function NumberField({
-  label,
-  description,
-  errorMessage,
-  hideSteppers,
-  className,
-  ...rest
-}: NumberFieldProps) {
-  const hasError = hasFieldMessage(errorMessage);
+export const NumberField = forwardRef<HTMLDivElement, NumberFieldProps>(function NumberField(
+  { label, description, errorMessage, hideSteppers, className, inputRef, ...rest },
+  ref,
+) {
   return (
-    <AriaNumberField {...rest} isInvalid={rest.isInvalid ?? (hasError ? true : undefined)} className={cn('dhk-field', className)}>
-      {label != null && <Label className="dhk-control-label">{label}</Label>}
+    <AriaNumberField
+      {...rest}
+      ref={ref}
+      isInvalid={invalidFrom(rest.isInvalid, errorMessage)}
+      className={cn('dhk-field', className)}
+    >
+      {label != null && <ControlLabel isRequired={rest.isRequired}>{label}</ControlLabel>}
       <Group className="dhk-numberfield__box">
+        {/* The steppers carry no aria-label of their own: React Aria names them
+            "Decrease"/"Increase" in the user's language and adds the field label. */}
         {!hideSteppers && (
-          <AriaButton slot="decrement" className="dhk-numberfield__step" aria-label="Decrease">
-            −
-          </AriaButton>
+          <AriaButton slot="decrement" className="dhk-numberfield__step">−</AriaButton>
         )}
-        <AriaInput />
+        <AriaInput ref={inputRef} />
         {!hideSteppers && (
-          <AriaButton slot="increment" className="dhk-numberfield__step" aria-label="Increase">
-            +
-          </AriaButton>
+          <AriaButton slot="increment" className="dhk-numberfield__step">+</AriaButton>
         )}
       </Group>
-      {description != null && !hasError && (
-        <Text slot="description" className="dhk-control-desc">{description}</Text>
-      )}
-      <FieldError className="dhk-control-error">{hasError ? errorMessage : undefined}</FieldError>
+      <ControlMessages description={description} errorMessage={errorMessage} />
     </AriaNumberField>
   );
-}
+});

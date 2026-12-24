@@ -11,10 +11,16 @@
  * ============================================================== */
 
 .dhk-shell {
+  /* Height of the sticky `.dhk-headernav` above the shell; zero when there is none. */
+  --_header: 3.25rem;
   display: grid;
   grid-template-columns: var(--_side, 15rem) minmax(0, 1fr);
-  min-height: 100vh;
+  min-height: calc(100vh - var(--_header));
+  min-height: calc(100dvh - var(--_header));
   background: var(--dhk-bg);
+}
+.dhk-shell--no-header {
+  --_header: 0px;
 }
 .dhk-shell--no-side {
   grid-template-columns: minmax(0, 1fr);
@@ -23,16 +29,74 @@
   min-width: 0;
   padding: var(--dhk-space-6) var(--dhk-gutter) var(--dhk-space-12);
 }
+/*
+ * The skip link moves focus here. It is a place to continue from, not a control,
+ * so no ring is drawn round the whole page. (Doubled class: the base
+ * `.dhk-root :focus-visible` rule is later in the cascade.)
+ */
+.dhk-shell__main.dhk-shell__main:focus,
+.dhk-shell__main.dhk-shell__main:focus-visible {
+  outline: none;
+}
+/*
+ * The shell owns the sidebar's placement, so a `SidebarNav` on its own is just
+ * a list of links. The column stretches with the page (carrying the rule to the
+ * bottom); what is inside it sticks under the header and scrolls on its own.
+ */
+.dhk-shell__side {
+  min-width: 0;
+  border-inline-end: 1px solid var(--dhk-border);
+  background: var(--dhk-surface);
+}
+.dhk-shell__side > * {
+  position: sticky;
+  top: var(--_header);
+  max-height: calc(100vh - var(--_header));
+  max-height: calc(100dvh - var(--_header));
+  overflow-y: auto;
+}
 @media (max-width: 860px) {
   .dhk-shell {
     grid-template-columns: minmax(0, 1fr);
   }
   .dhk-shell__side {
-    position: static !important;
-    height: auto !important;
-    border-inline-end: none !important;
+    border-inline-end: none;
     border-bottom: 1px solid var(--dhk-border);
   }
+  .dhk-shell__side > * {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+  .dhk-shell__side > .dhk-sidenav {
+    padding-bottom: var(--dhk-space-4);
+  }
+}
+
+/* ---- skip link --------------------------------------------------- */
+.dhk-skiplink {
+  position: fixed;
+  inset-block-start: var(--dhk-space-2);
+  inset-inline-start: var(--dhk-space-2);
+  z-index: 30;
+  padding: var(--dhk-space-2) var(--dhk-space-4);
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
+  font-family: var(--dhk-font-condensed);
+  font-weight: var(--dhk-weight-semibold);
+  font-size: var(--dhk-text-xs);
+  letter-spacing: var(--dhk-tracking-label);
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.dhk-skiplink:not(:focus) {
+  /* Off screen until it is the tab stop. */
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* ---- header nav ------------------------------------------------- */
@@ -50,6 +114,7 @@
 }
 .dhk-headernav__brand {
   display: flex;
+  flex-shrink: 0;
   align-items: baseline;
   gap: var(--dhk-space-2);
   font-family: var(--dhk-font-condensed);
@@ -64,18 +129,31 @@
 .dhk-headernav__mark {
   color: var(--dhk-accent-text);
 }
+/* More links than the bar is wide: they scroll here instead of widening the page. */
 .dhk-headernav__links {
   display: flex;
   align-items: center;
+  align-self: stretch;
   gap: var(--dhk-space-5);
+  min-width: 0;
+  /* Room for the focus ring, which `overflow` would otherwise clip. */
+  padding-inline: var(--dhk-space-1);
+  margin-inline: calc(-1 * var(--dhk-space-1));
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.dhk-headernav__links::-webkit-scrollbar {
+  display: none;
 }
 .dhk-headernav__links a {
+  flex-shrink: 0;
   font-family: var(--dhk-font-condensed);
   font-size: var(--dhk-text-2xs);
   letter-spacing: var(--dhk-tracking-label);
   text-transform: uppercase;
   color: var(--dhk-text-muted);
   text-decoration: none;
+  white-space: nowrap;
   transition: color var(--dhk-duration) var(--dhk-ease);
 }
 .dhk-headernav__links a:hover,
@@ -88,19 +166,25 @@
 .dhk-headernav__end {
   margin-inline-start: auto;
   display: flex;
+  flex-shrink: 0;
   align-items: center;
   gap: var(--dhk-space-3);
+}
+@media (max-width: 480px) {
+  .dhk-headernav {
+    gap: var(--dhk-space-3);
+    padding-inline: var(--dhk-space-3);
+  }
 }
 
 /* ---- sidebar nav ------------------------------------------------ */
 .dhk-sidenav {
-  position: sticky;
-  top: 3.25rem;
-  height: calc(100vh - 3.25rem);
-  overflow-y: auto;
-  border-inline-end: 1px solid var(--dhk-border);
   padding: var(--dhk-space-4) 0 var(--dhk-space-10);
-  background: var(--dhk-surface);
+}
+.dhk-sidenav__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .dhk-sidenav__group {
   padding: var(--dhk-space-4) var(--dhk-space-5) var(--dhk-space-2);
@@ -140,6 +224,14 @@
   font-weight: var(--dhk-weight-semibold);
   background: var(--dhk-surface-inset);
 }
+/* The ring would be clipped by the scrolling column if it sat outside the row. */
+.dhk-sidenav__item:focus-visible {
+  outline-offset: -2px;
+}
+.dhk-sidenav__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .dhk-sidenav__icon {
   flex-shrink: 0;
   font-size: 1rem;
@@ -176,15 +268,22 @@
   gap: var(--dhk-space-5);
   flex-wrap: wrap;
 }
+.dhk-pageheader__text {
+  min-width: 0;
+}
+.dhk-pageheader__titlerow {
+  display: flex;
+  align-items: center;
+  gap: var(--dhk-space-3);
+  flex-wrap: wrap;
+}
 .dhk-pageheader__title {
   font-size: var(--dhk-text-2xl);
   font-weight: var(--dhk-weight-light);
   letter-spacing: var(--dhk-tracking-tight);
   margin: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--dhk-space-3);
-  flex-wrap: wrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .dhk-pageheader__desc {
   max-width: 46rem;
@@ -225,19 +324,27 @@
  * Metrics
  * ============================================================== */
 
+/*
+ * Hairlines are drawn by each tile's outline meeting its neighbour's in the 1px
+ * gap. Painting the gaps with a grid background instead fills every unused cell
+ * of a short last row with a slab of the rule colour.
+ */
 .dhk-metricrow {
   display: grid;
   gap: 1px;
-  grid-template-columns: repeat(auto-fit, minmax(var(--_min, 12rem), 1fr));
-  background: var(--dhk-border);
-  border: 1px solid var(--dhk-border);
+  padding: 1px;
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--_min, 12rem), 100%), 1fr));
 }
 .dhk-metric {
   display: flex;
   flex-direction: column;
   gap: var(--dhk-space-2);
+  min-width: 0;
   padding: var(--dhk-space-5);
   background: var(--dhk-surface);
+  outline: 1px solid var(--dhk-border);
+  /* Opaque, so two outlines sharing a gap do not add up to a darker rule. */
+  outline-color: color-mix(in srgb, var(--dhk-text) 20%, var(--dhk-surface));
 }
 .dhk-metric__label {
   font-family: var(--dhk-font-condensed);
@@ -249,8 +356,10 @@
 }
 .dhk-metric__value {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
-  gap: 0.3em;
+  gap: 0 0.3em;
+  overflow-wrap: anywhere;
   font-size: var(--dhk-text-2xl);
   font-weight: var(--dhk-weight-light);
   letter-spacing: var(--dhk-tracking-tight);
@@ -287,7 +396,8 @@
 }
 .dhk-sparkline__line {
   fill: none;
-  stroke: var(--dhk-ink);
+  /* The text token, so the line inverts with the theme instead of vanishing on a dark ground. */
+  stroke: var(--dhk-text);
   stroke-width: 1.25;
   vector-effect: non-scaling-stroke;
 }
@@ -393,6 +503,9 @@
 .dhk-feed__actor {
   font-weight: var(--dhk-weight-semibold);
 }
+.dhk-feed__action {
+  color: var(--dhk-text-muted);
+}
 .dhk-feed__time {
   font-family: var(--dhk-font-mono);
   font-size: var(--dhk-text-2xs);
@@ -405,6 +518,18 @@
   font-size: var(--dhk-text-sm);
   color: var(--dhk-text-muted);
   line-height: 1.6;
+}
+
+/* ================================================================
+ * Data view — toolbar, body, pagination
+ * ============================================================== */
+
+.dhk-dataview__body {
+  min-width: 0;
+  transition: opacity var(--dhk-duration) var(--dhk-ease);
+}
+.dhk-dataview__body[aria-busy='true'] {
+  opacity: 0.55;
 }
 
 /* ================================================================
@@ -441,6 +566,38 @@
   gap: var(--dhk-space-2);
   flex-wrap: wrap;
 }
+.dhk-filterbar__applied[hidden],
+.dhk-filterbar__count:empty {
+  display: none;
+}
+/* Focus is parked here once the last chip or file is removed; that is not something to draw a ring for. */
+.dhk-filterbar__applied.dhk-filterbar__applied:focus-visible,
+.dhk-filelist.dhk-filelist:focus-visible {
+  outline: none;
+}
+/*
+ * Remove buttons in chips and file rows. The glyph stays small; the padding
+ * (pulled back by an equal negative margin) gives it a 24px target.
+ */
+.dhk-filterbar__remove,
+.dhk-filelist__remove {
+  box-sizing: content-box;
+  min-width: 1em;
+  min-height: 1em;
+  padding: calc((1.5rem - 1em) / 2);
+  margin: calc((1.5rem - 1em) / -2);
+  margin-inline-start: calc((1.5rem - 1em) / -2 + 0.1em);
+}
+.dhk-filterbar__remove:hover,
+.dhk-filterbar__remove:focus-visible,
+.dhk-filelist__remove:hover,
+.dhk-filelist__remove:focus-visible {
+  opacity: 1;
+}
+.dhk-filterbar__remove:focus-visible,
+.dhk-filelist__remove:focus-visible {
+  outline-offset: -4px;
+}
 .dhk-filterbar__count {
   font-family: var(--dhk-font-condensed);
   font-size: var(--dhk-text-2xs);
@@ -469,6 +626,9 @@
 }
 .dhk-command__search input {
   flex: 1;
+  min-width: 0;
+  height: 1.375rem;
+  padding: 0;
   border: none;
   background: none;
   outline: none;
@@ -499,13 +659,37 @@
   cursor: pointer;
   outline: none;
 }
-.dhk-command__item[data-focused],
 .dhk-command__item[data-hovered] {
   background: var(--dhk-surface-inset);
 }
+/*
+ * The keyboard position. The whole palette is driven by the arrow keys while
+ * focus stays in the search field, so this is its only focus indicator and a
+ * 3% tint is not one.
+ */
+.dhk-command__item[data-focused] {
+  background: var(--dhk-surface-inset);
+  box-shadow: inset 3px 0 0 var(--dhk-accent), inset 0 0 0 1px var(--dhk-border-strong);
+}
 .dhk-command__item[data-selected] {
-  background: var(--dhk-ink);
-  color: var(--dhk-paper);
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
+}
+.dhk-command__item[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  .dhk-command__item[data-focused] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+    box-shadow: none;
+  }
+  .dhk-command__item[data-focused] .dhk-command__shortcut {
+    color: inherit;
+    border-color: currentColor;
+  }
 }
 .dhk-command__shortcut {
   margin-inline-start: auto;
@@ -539,6 +723,27 @@
   font-size: var(--dhk-text-sm);
   outline: none;
 }
+/*
+ * Focus stays on the tree and `aria-activedescendant` names the row, so the
+ * ring has to be drawn on that row: the tree's own outline says only that the
+ * keyboard is somewhere inside.
+ */
+.dhk-tree.dhk-tree[aria-activedescendant]:focus-visible {
+  outline: none;
+}
+.dhk-tree:focus-visible .dhk-tree__item[data-active] {
+  outline: 2px solid var(--dhk-focus);
+  outline-offset: -2px;
+}
+.dhk-tree:focus-visible .dhk-tree__item[data-active][aria-selected='true'] {
+  /* A ground-coloured hairline keeps the ring legible on the selected fill. */
+  box-shadow: inset 0 0 0 3px var(--dhk-bg);
+}
+/* Rows far from the viewport skip layout and paint; a large tree stays cheap to scroll. */
+.dhk-tree__row {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1.9rem;
+}
 .dhk-tree__item {
   display: flex;
   align-items: center;
@@ -557,13 +762,10 @@
 .dhk-tree__item:hover {
   background: var(--dhk-surface-inset);
 }
+/* Semantic tokens, not raw ink and paper: the fill has to invert with the theme. */
 .dhk-tree__item[aria-selected='true'] {
-  background: var(--dhk-ink);
-  color: var(--dhk-paper);
-}
-.dhk-tree__item:focus-visible {
-  outline: 2px solid var(--dhk-focus);
-  outline-offset: -2px;
+  background: var(--dhk-text);
+  color: var(--dhk-bg);
 }
 .dhk-tree__chevron {
   flex-shrink: 0;
@@ -572,6 +774,10 @@
   font-size: 0.9rem;
   transition: transform var(--dhk-duration) var(--dhk-ease);
 }
+/* A closed branch points along the reading direction. */
+.dhk-tree__item:dir(rtl) .dhk-tree__chevron {
+  transform: scaleX(-1);
+}
 .dhk-tree__item[aria-expanded='true'] .dhk-tree__chevron {
   transform: rotate(90deg);
 }
@@ -579,11 +785,13 @@
   color: inherit;
 }
 .dhk-tree__label {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .dhk-tree__meta {
+  flex-shrink: 0;
   margin-inline-start: auto;
   font-family: var(--dhk-font-mono);
   font-size: var(--dhk-text-2xs);
@@ -592,6 +800,21 @@
 .dhk-tree__item[aria-selected='true'] .dhk-tree__meta {
   color: inherit;
 }
+@media (forced-colors: active) {
+  /* Forced colours flatten every background, so selection needs system colours. */
+  .dhk-tree__item[aria-selected='true'] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+  .dhk-tree:focus-visible .dhk-tree__item[data-active] {
+    outline-color: CanvasText;
+  }
+  .dhk-tree:focus-visible .dhk-tree__item[data-active][aria-selected='true'] {
+    outline-color: HighlightText;
+    box-shadow: none;
+  }
+}
 
 /* ================================================================
  * Progress steps
@@ -599,6 +822,8 @@
 
 .dhk-steps {
   display: flex;
+  /* Steps that no longer fit side by side drop to the next row rather than overlap. */
+  flex-wrap: wrap;
   gap: 0;
   list-style: none;
   margin: 0;
@@ -606,19 +831,27 @@
 }
 .dhk-steps[data-orientation='vertical'] {
   flex-direction: column;
+  flex-wrap: nowrap;
 }
 .dhk-step {
-  flex: 1;
+  flex: 1 1 9rem;
   display: flex;
   gap: var(--dhk-space-3);
-  padding: var(--dhk-space-3) var(--dhk-space-4) var(--dhk-space-3) 0;
+  padding-block: var(--dhk-space-3);
+  padding-inline: 0 var(--dhk-space-4);
   border-top: 2px solid var(--dhk-border);
   min-width: 0;
 }
 .dhk-steps[data-orientation='vertical'] .dhk-step {
+  flex: none;
   border-top: none;
   border-inline-start: 2px solid var(--dhk-border);
-  padding: 0 0 var(--dhk-space-5) var(--dhk-space-4);
+  padding-block: 0 var(--dhk-space-5);
+  padding-inline: var(--dhk-space-4) 0;
+}
+.dhk-step__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .dhk-step[data-state='complete'],
 .dhk-step[data-state='current'] {
@@ -647,6 +880,19 @@
   font-size: var(--dhk-text-xs);
   color: var(--dhk-text-muted);
   line-height: 1.5;
+}
+@media (forced-colors: active) {
+  /* Every border is the same system colour here; keep "done" and "to do" apart. */
+  .dhk-step[data-state='complete'],
+  .dhk-step[data-state='current'] {
+    border-color: Highlight;
+  }
+  .dhk-step[data-state='upcoming'] {
+    border-color: GrayText;
+  }
+  .dhk-sidenav__item[aria-current] {
+    border-inline-start-color: Highlight;
+  }
 }
 
 /* ================================================================
@@ -694,9 +940,11 @@
 
 .dhk-settingrow {
   display: flex;
+  /* On a narrow screen the control drops under the text instead of squeezing it. */
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--dhk-space-5);
+  gap: var(--dhk-space-3) var(--dhk-space-5);
   padding: var(--dhk-space-4) 0;
   border-bottom: 1px solid var(--dhk-border);
 }
@@ -704,6 +952,7 @@
   border-bottom: none;
 }
 .dhk-settingrow__text {
+  flex: 1 1 14rem;
   min-width: 0;
 }
 .dhk-settingrow__title {
@@ -755,24 +1004,38 @@
   transition: border-color var(--dhk-duration) var(--dhk-ease);
 }
 .dhk-codeinput__box:hover {
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
 }
 .dhk-codeinput__box:focus,
 .dhk-codeinput__box[data-active] {
-  border-color: var(--dhk-ink);
+  border-color: var(--dhk-text);
   box-shadow: inset 0 -2px 0 var(--dhk-focus);
 }
+/* Transparent, and as large as the cells. Chrome finds no selected text in an
+   input without a size: a digit typed over another would delete it instead of
+   replacing it, and nothing could be copied. The cells take the pointer. */
 .dhk-codeinput__native {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
 }
 .dhk-codeinput__box[data-disabled] { opacity: 0.45; }
 .dhk-codeinput[data-invalid] .dhk-codeinput__box {
   border-color: var(--dhk-danger);
+}
+@media (forced-colors: active) {
+  /* The real input is visually hidden and box-shadows are dropped, so the active cell needs an outline. */
+  .dhk-codeinput__box[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  .dhk-notif[data-unread] .dhk-notif__dot {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
 }
 
 /* ================================================================
@@ -853,19 +1116,22 @@
 .dhk-inlinecta--accent {
   border-color: var(--dhk-accent);
 }
+/*
+ * Always the ink block. The component also adds `.dhk-dark`, a nested dark
+ * scope, so the buttons, links and icons placed inside read from the dark
+ * tokens instead of drawing ink on ink.
+ */
 .dhk-inlinecta--ink {
   background: var(--dhk-ink);
-  border-color: var(--dhk-ink);
-  color: var(--dhk-paper);
-}
-.dhk-inlinecta--ink .dhk-inlinecta__desc {
-  color: rgba(240, 238, 232, 0.72);
+  border-color: var(--dhk-line-on-dark);
+  color: var(--dhk-text);
 }
 .dhk-inlinecta__text {
   min-width: 0;
   flex: 1 1 18rem;
 }
 .dhk-inlinecta__title {
+  margin: 0;
   font-size: var(--dhk-text-sm);
   font-weight: var(--dhk-weight-semibold);
 }
@@ -916,6 +1182,7 @@
 
 .dhk-authpage {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   place-items: center;
   padding: var(--dhk-space-8) var(--dhk-space-5);
@@ -979,6 +1246,7 @@
   align-items: center;
   gap: var(--dhk-space-4);
   max-width: 34rem;
+  min-width: 0;
 }
 .dhk-errorpage__code {
   font-family: var(--dhk-font-mono);
@@ -998,6 +1266,22 @@
   margin: 0;
   color: var(--dhk-text-muted);
   line-height: 1.6;
+}
+.dhk-errorpage__actions {
+  display: flex;
+  gap: var(--dhk-space-3);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.dhk-errorpage__detail {
+  margin: var(--dhk-space-4) 0 0;
+  padding: var(--dhk-space-3);
+  border: 1px solid var(--dhk-border);
+  color: var(--dhk-text-subtle);
+  font-size: var(--dhk-text-2xs);
+  text-align: start;
+  max-width: 100%;
+  overflow-x: auto;
 }
 
 /* ================================================================
@@ -1026,6 +1310,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.dhk-filelist__end {
+  display: flex;
+  align-items: center;
+  gap: var(--dhk-space-3);
 }
 .dhk-filelist__meta {
   font-family: var(--dhk-font-mono);

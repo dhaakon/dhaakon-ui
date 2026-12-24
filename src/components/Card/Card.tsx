@@ -36,9 +36,12 @@ export interface CardHeaderProps extends Omit<HTMLAttributes<HTMLDivElement>, 't
   action?: ReactNode;
 }
 
-export function CardHeader({ title, subtitle, action, className, children, ...rest }: CardHeaderProps) {
+export const CardHeader = forwardRef<HTMLDivElement, CardHeaderProps>(function CardHeader(
+  { title, subtitle, action, className, children, ...rest },
+  ref,
+) {
   return (
-    <div className={cn('dhk-card__header', className)} {...rest}>
+    <div ref={ref} className={cn('dhk-card__header', className)} {...rest}>
       {(title != null || action != null) && (
         <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '1rem' }}>
           {title != null && <div className="dhk-card__title">{title}</div>}
@@ -49,12 +52,18 @@ export function CardHeader({ title, subtitle, action, className, children, ...re
       {children}
     </div>
   );
-}
+});
 
-export function CardBody({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('dhk-card__body', className)} {...rest} />;
-}
+export const CardBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function CardBody(
+  { className, ...rest },
+  ref,
+) {
+  return <div ref={ref} className={cn('dhk-card__body', className)} {...rest} />;
+});
 
-export function CardFooter({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('dhk-card__footer', className)} {...rest} />;
-}
+export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function CardFooter(
+  { className, ...rest },
+  ref,
+) {
+  return <div ref={ref} className={cn('dhk-card__footer', className)} {...rest} />;
+});

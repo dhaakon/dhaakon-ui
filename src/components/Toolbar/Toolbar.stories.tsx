@@ -34,7 +34,8 @@ export const Vertical: Story = {
     <Toolbar aria-label="Container actions" orientation="vertical">
       <Button variant="ghost" size="sm">Start</Button>
       <Button variant="ghost" size="sm">Stop</Button>
-      <ToolbarSeparator orientation="horizontal" />
+      {/* Follows the toolbar: a horizontal rule between stacked controls. */}
+      <ToolbarSeparator />
       <Button variant="ghost" size="sm">Remove</Button>
     </Toolbar>
   ),

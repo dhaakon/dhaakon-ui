@@ -32,7 +32,7 @@
 
 .dhk-code, .dhk-log, .dhk-chart { min-inline-size: 0; border: 1px solid var(--dhk-border); background: var(--dhk-surface); color: var(--dhk-text); }
 .dhk-code__header, .dhk-log__header, .dhk-chart__header { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem; padding: .875rem 1rem; border-block-end: 1px solid var(--dhk-border); }
-.dhk-code__header h3, .dhk-log__header h3, .dhk-chart__header h3 { margin: 0; font: 600 var(--dhk-text-sm)/1.4 var(--dhk-font-condensed); letter-spacing: .04em; text-transform: uppercase; }
+:is(.dhk-code__header, .dhk-log__header, .dhk-chart__header) :is(h1, h2, h3, h4, h5, h6) { margin: 0; font: 600 var(--dhk-text-sm)/1.4 var(--dhk-font-condensed); letter-spacing: .04em; text-transform: uppercase; }
 .dhk-code__header > button, .dhk-log__header > button { margin-inline-start: auto; }
 .dhk-code__language, .dhk-log__mode, .dhk-chart__unit { color: var(--dhk-text-muted); font: .6875rem/1.5 var(--dhk-font-mono); }
 .dhk-code__scroll { display: flex; overflow: auto; padding: 1rem; background: var(--dhk-surface-inset); tab-size: 2; }
@@ -43,12 +43,14 @@
 .dhk-log__filters { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .75rem; padding: 1rem; }
 .dhk-log__filters label { display: grid; gap: .35rem; font: .6875rem/1.5 var(--dhk-font-mono); }
 .dhk-log__filters label:first-child { flex: 1; min-inline-size: min(12rem, 100%); }
-.dhk-log__filters input, .dhk-log__filters select { inline-size: 100%; min-block-size: 2.25rem; border: 1px solid var(--dhk-border-strong); border-radius: 0; padding: .4rem .625rem; background: var(--dhk-surface-raised); color: var(--dhk-text); font: .8125rem/1.4 var(--dhk-font-mono); }
+.dhk-log__filters input, .dhk-log__filters select { inline-size: 100%; min-block-size: var(--dhk-control-height-md); border: 1px solid var(--dhk-border-strong); border-radius: 0; padding: 0 .625rem; background: var(--dhk-surface-raised); color: var(--dhk-text); font: .8125rem/1.4 var(--dhk-font-mono); }
 .dhk-log__summary { margin: 0; padding: 0 1rem .75rem; color: var(--dhk-text-muted); font: .6875rem/1.5 var(--dhk-font-mono); }
 .dhk-log__scroll { max-block-size: 24rem; overflow: auto; overscroll-behavior: contain; border-block-start: 1px solid var(--dhk-border); background: var(--dhk-surface-inset); }
 .dhk-log__entries { list-style: none; margin: 0; padding: 0; }
 .dhk-log__entry { display: grid; grid-template-columns: minmax(5rem, auto) 3rem minmax(0, 1fr); gap: .75rem; border-block-end: 1px solid var(--dhk-border); padding: .625rem 1rem; font: .75rem/1.6 var(--dhk-font-mono); }
 .dhk-log__entry:last-child { border-block-end: 0; }
+/* Up to 5,000 rows are retained; the ones out of view skip layout and paint. */
+.dhk-log__entry { content-visibility: auto; contain-intrinsic-size: auto 2.5rem; }
 .dhk-log__time, .dhk-log__source { color: var(--dhk-text-muted); overflow-wrap: anywhere; }
 .dhk-log__level { text-transform: uppercase; font-weight: 600; }
 .dhk-log__entry[data-level='warn'] .dhk-log__level { color: var(--dhk-warning); }
@@ -63,13 +65,15 @@
 .dhk-chart__legend button { display: flex; align-items: center; gap: .5rem; border: 0; padding: .25rem 0; background: transparent; color: var(--dhk-text); cursor: pointer; font: .75rem/1.5 var(--dhk-font-mono); }
 .dhk-chart__legend button[aria-pressed='false'] { text-decoration: line-through; }
 .dhk-chart__legend-state { color: var(--dhk-text-muted); font-size: .625rem; text-decoration: none; }
-.dhk-chart__svg { display: block; inline-size: 100%; block-size: auto; }
+.dhk-chart__plot { position: relative; }
+.dhk-chart__svg { display: block; inline-size: 100%; block-size: auto; direction: ltr; }
+.dhk-chart__overlay { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none; will-change: transform; }
 .dhk-chart__axis line { stroke: var(--dhk-border); stroke-dasharray: 2 5; }
 .dhk-chart__axis text, .dhk-chart__label { fill: var(--dhk-text-muted); font: 12px var(--dhk-font-mono); }
 .dhk-chart__empty { fill: var(--dhk-text-muted); font: 14px var(--dhk-font-mono); }
 .dhk-chart__cursor { stroke: var(--dhk-text-muted); stroke-width: 1; stroke-dasharray: 3 4; }
 .dhk-chart__inspection { padding: .5rem 1rem 1rem; }
-.dhk-chart__inspection label { display: flex; justify-content: space-between; gap: 1rem; font: .6875rem/1.5 var(--dhk-font-mono); }
+.dhk-chart__inspection-head { display: flex; justify-content: space-between; gap: 1rem; font: .6875rem/1.5 var(--dhk-font-mono); }
 .dhk-chart__inspection input { inline-size: 100%; accent-color: var(--dhk-focus); margin: .5rem 0; }
 .dhk-chart__inspection dl { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin: .25rem 0 0; font: .6875rem/1.6 var(--dhk-font-mono); }
 .dhk-chart__inspection dl > div { display: flex; gap: .5rem; }
@@ -94,6 +98,7 @@
   .dhk-drawer[data-entering], .dhk-drawer[data-exiting] { animation: none; }
 }
 @media (forced-colors: active) {
+  .dhk-sparkline__line { stroke: CanvasText; }
   .dhk-chart__svg path, .dhk-chart__svg circle, .dhk-chart__legend line { stroke: CanvasText; }
   .dhk-chart__axis line, .dhk-chart__cursor { stroke: GrayText; }
   .dhk-chart__axis text, .dhk-chart__label, .dhk-chart__empty { fill: CanvasText; }

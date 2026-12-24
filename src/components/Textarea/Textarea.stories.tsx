@@ -18,7 +18,7 @@ export const Playground: Story = {};
 export const InAField: Story = {
   render: (args) => (
     <div style={{ maxWidth: 480 }}>
-      <Field label="Prompt" hint="Sent verbatim to the design agent.">
+      <Field label="Prompt" description="Sent verbatim to the design agent.">
         <Textarea {...args} />
       </Field>
     </div>

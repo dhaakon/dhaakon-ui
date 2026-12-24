@@ -37,7 +37,7 @@ export const Zone: Story = {
       <div style={{ maxWidth: 520 }}>
         <DropZone
           label="Drop container logs here"
-          hint=".log or .txt, up to 20 MB"
+          description=".log or .txt, up to 20 MB"
           onDrop={(e) => setCount(e.items.filter((i) => i.kind === 'file').length)}
         >
           <FeaturedIcon size="lg"><UploadIcon /></FeaturedIcon>

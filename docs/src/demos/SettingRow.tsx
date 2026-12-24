@@ -7,25 +7,26 @@ export default function Demo() {
       <SettingRow
         title="Auto-restart containers"
         description="Recreate a container when its health check fails three times running."
-        control={<Switch aria-label="Auto-restart containers" defaultSelected />}
+        // The function form hands the row's title and description to the control as its name.
+        control={(labelling) => <Switch {...labelling} defaultSelected />}
       />
       <SettingRow
         title="Anonymous metrics"
         description="Sends aggregate counts only. Never repository contents or prompts."
-        control={<Switch aria-label="Anonymous metrics" />}
+        control={(labelling) => <Switch {...labelling} />}
       />
       <SettingRow
         title="Log retention"
         description="How long container logs are kept before rotation."
-        control={
+        control={(labelling) => (
           <div style={{ minWidth: 140 }}>
-            <Select aria-label="Log retention" defaultSelectedKey="30">
+            <Select {...labelling} defaultValue="30">
               <SelectItem id="7">7 days</SelectItem>
               <SelectItem id="30">30 days</SelectItem>
               <SelectItem id="90">90 days</SelectItem>
             </Select>
           </div>
-        }
+        )}
       />
     </>
   );

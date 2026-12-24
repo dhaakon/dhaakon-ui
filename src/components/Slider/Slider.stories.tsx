@@ -26,6 +26,25 @@ export const Range: Story = {
   ),
 };
 
+/** Each thumb of a range has its own name; pass `thumbLabels` to translate them. */
+export const RangeWithThumbLabels: Story = {
+  render: () => (
+    <div style={{ width: 340 }}>
+      <Slider<number[]> label="Plage de ports" thumbLabels={['Début', 'Fin']}
+        defaultValue={[21700, 21800]} minValue={21000} maxValue={22000} step={10} />
+    </div>
+  ),
+};
+
+export const Vertical: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: '2rem' }}>
+      <Slider label="Gain" orientation="vertical" defaultValue={40} />
+      <Slider<number[]> label="Band" orientation="vertical" defaultValue={[20, 70]} />
+    </div>
+  ),
+};
+
 export const Formatted: Story = {
   render: () => (
     <div style={{ width: 340 }}>

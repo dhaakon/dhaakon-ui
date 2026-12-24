@@ -27,4 +27,25 @@ describe('Drawer', () => {
     // Controlled state must remain owned by the caller.
     expect(screen.getByRole('dialog')).toBeVisible();
   });
+
+  it('takes a rich title and words its close button as told', async () => {
+    render(<Drawer isOpen title={<>Run <code>0042</code></>} closeLabel="Fermer"><p>Sample count: 48.</p></Drawer>);
+    const dialog = await screen.findByRole('dialog', { name: 'Run 0042' });
+    expect(within(dialog).getByRole('button', { name: 'Fermer' })).toBeInTheDocument();
+  });
+
+  it('names its close button the same way Dialog and Modal do', async () => {
+    render(<Drawer isOpen title="Run 0042"><p>Sample count: 48.</p></Drawer>);
+    const dialog = await screen.findByRole('dialog', { name: 'Run 0042' });
+    expect(within(dialog).getByRole('button', { name: 'Close' })).toBeInTheDocument();
+  });
+
+  it('stays open on a press outside when it is not dismissable', async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<Drawer isOpen isDismissable={false} onOpenChange={onOpenChange} title="Run"><p>Body</p></Drawer>);
+    await screen.findByRole('dialog', { name: 'Run' });
+    await user.click(document.querySelector('.dhk-drawer-overlay')!);
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
 });
